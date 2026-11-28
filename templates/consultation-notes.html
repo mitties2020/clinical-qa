@@ -64,7 +64,7 @@
     .call-patient-panel{display:grid;grid-template-columns:minmax(220px,340px) auto;gap:10px;align-items:end;margin-bottom:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#00000012}
     .call-patient-panel label,.controls-row label{display:block;margin-bottom:6px;font-size:12px;color:var(--muted)}
     .call-patient-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-    .mode-navigation{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+    .mode-navigation{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
     .mode-btn{padding:12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);font-weight:800;cursor:pointer}
     .mode-btn.active{background:linear-gradient(120deg,#2e7acb2a,#18a4b82a);color:var(--text);border-color:#2f8ac9}
     .tab-content{display:none}.tab-content.active{display:block}
@@ -92,6 +92,11 @@
     @media (max-width:1100px){.input-output-grid,.qa-grid,.controls-row{grid-template-columns:1fr}.sidebar{width:250px}.header{align-items:flex-start}.header-left,.header-right{flex-wrap:wrap}}
   </style>
   <link rel="stylesheet" href="../static/vivid-medi-brand.css">
+  <link rel="stylesheet" href="../static/education.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../static/vivid-app.css">
 </head>
 <body>
 <div class="container">
@@ -139,6 +144,7 @@
       <div class="mode-navigation">
         <button class="mode-btn active" id="consultNotesTab" type="button">Consultation Notes</button>
         <button class="mode-btn" id="clinicalQuestionsTab" type="button">Clinical Questions</button>
+        <button class="mode-btn" id="educationTab" type="button">Education</button>
       </div>
       <div class="tab-content active" id="notes-tab">
         <div class="section-title">Clinical Data Input</div>
@@ -229,6 +235,7 @@
           </div>
         </div>
       </div>
+      <div class="tab-content" id="education-tab" aria-label="Education"></div>
     </section>
     <footer>Vivid Medi supports clinical documentation. It does not replace clinician judgement, local policy, Therapeutic Guidelines, product information, or regulatory requirements. The treating clinician is responsible for final assessment, prescribing and follow-up.</footer>
   </main>
@@ -284,6 +291,7 @@ function bindUIEvents(){
   document.getElementById("clearQaBtn")?.addEventListener("click",clearQuestion);
   document.getElementById("consultNotesTab")?.addEventListener("click",()=>setMode("notes"));
   document.getElementById("clinicalQuestionsTab")?.addEventListener("click",()=>setMode("questions"));
+  document.getElementById("educationTab")?.addEventListener("click",()=>setMode("education"));
   document.getElementById("callPatientBtn")?.addEventListener("click",callPatient);
   document.getElementById("consultType")?.addEventListener("change",e=>{selectedConsultType=e.target.value||CONSULT_TYPES[0];updateActivePatientPanel();});
   document.getElementById("themeSwitch")?.addEventListener("change",e=>setTheme(e.target.checked?"day":"night"));
@@ -663,11 +671,12 @@ function renderClinicalQuestionThread(pendingText){
   out.scrollTop=out.scrollHeight;
 }
 function setMode(mode){
-  const notes=mode==="notes";
-  document.getElementById("notes-tab")?.classList.toggle("active",notes);
-  document.getElementById("qa-tab")?.classList.toggle("active",!notes);
-  document.getElementById("consultNotesTab")?.classList.toggle("active",notes);
-  document.getElementById("clinicalQuestionsTab")?.classList.toggle("active",!notes);
+  const tabs={notes:["notes-tab","consultNotesTab"],questions:["qa-tab","clinicalQuestionsTab"],education:["education-tab","educationTab"]};
+  if(!tabs[mode])mode="notes";
+  for(const [key,[panelId,btnId]] of Object.entries(tabs)){
+    document.getElementById(panelId)?.classList.toggle("active",key===mode);
+    document.getElementById(btnId)?.classList.toggle("active",key===mode);
+  }
 }
 function renderSavedOutputs(){
   const list=document.getElementById("savedNotesList");
@@ -815,5 +824,7 @@ function connectTranscriptSocket(){
 </script>
 <script src="/static/js/transcription-live.js?v=20260707-1"></script>
 <script src="/static/js/local-fallback-notes.js?v=20260707-ed-pe"></script>
+<script src="../static/education-presentations.js" defer></script>
+<script src="../static/education.js" defer></script>
 </body>
 </html>

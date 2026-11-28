@@ -1,0 +1,751 @@
+/*
+ * Vivid Medi – Education tab (learning hub)
+ * Renders into <div id="education-tab">. Self-contained: no server calls.
+ * Data is stored in this browser only (localStorage key below); use Export to back up.
+ * The case logbook is for DE-IDENTIFIED learning records only.
+ */
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "vivid_education_v1";
+  const STATUSES = ["Not started", "Planned", "In progress", "Complete", "RPL applied", "RPL granted"];
+  const DONE_STATUSES = ["Complete", "RPL granted"];
+
+  // ACRRM Rural Generalist Fellowship requirements (Training Handbook v6.x, Jan 2026; Training Program Requirements policy, Jan 2026).
+  const REQUIREMENT_GROUPS = [
+    {
+      title: "Core Generalist Training (3 years FTE)",
+      items: [
+        { id: "primary", name: "Primary care", detail: "12 months FTE in an accredited ACRRM CGT post. Continuity: ≥2 days/week averaged, or blocks of ≥3 months." },
+        { id: "secondary", name: "Secondary (inpatient) care", detail: "3 months FTE: rural hospital placement, 60 inpatient RG shifts, or VMO admitting rights (~3 inpatients/week for 12+ months)." },
+        { id: "emergency", name: "Emergency care", detail: "3 months FTE: ED placement, 60 ED shifts, or 12 months of 1-in-4 after-hours/weekend ED cover at a 24/7 hospital." },
+        { id: "rural", name: "Rural / remote practice", detail: "12 months FTE living and working in an MMM 4–7 community (MMM 3 case by case)." },
+        { id: "paeds", name: "Paediatrics", detail: "10-week term, or 50-case log (age ≤16) in GP, ED or integrated rural hospital placement." },
+        { id: "obstetrics", name: "Obstetrics", detail: "10-week term, or 25 antenatal + 25 postnatal cases logged, plus intrapartum care via logged deliveries or simulation (REOT, PIMS, CRANA MEC)." },
+        { id: "anaesthetics", name: "Anaesthetics", detail: "10-week term, 10 half-day sessions with an anaesthetist + 50 logged procedures, integrated rural hospital + log, or ProStart / ACRGA. GP placement alone does not count." }
+      ]
+    },
+    {
+      title: "Advanced Specialised Training (12 months FTE)",
+      items: [
+        { id: "ast", name: "AST discipline", detail: "One year FTE (two for Surgery) in an accredited AST post. Options include Emergency Medicine, Remote Medicine, Aboriginal & Torres Strait Islander Health, Mental Health, Anaesthetics, O&G, Paediatrics, Population Health." }
+      ]
+    },
+    {
+      title: "Education requirements",
+      items: [
+        { id: "edprogram", name: "ACRRM Fellowship Education Program", detail: "Orientation, cultural training (JCTS), workshops and online modules." },
+        { id: "rest", name: "Rural Emergency Skills Training (REST)", detail: "Required ACRRM emergency course." },
+        { id: "als2", name: "Advanced Life Support 2 (ALS2)", detail: "Once during training or within 3 years before Fellowship. Also required for WACHS credentialing." }
+      ]
+    },
+    {
+      title: "Assessments",
+      items: [
+        { id: "supervisor", name: "Supervisor reports", detail: "Regular reports from your supervisor." },
+        { id: "cbd", name: "Case Based Discussions (CBD)", detail: "Workplace-based assessment." },
+        { id: "minicex", name: "Mini-CEX", detail: "Mini Clinical Evaluation Exercises." },
+        { id: "msf", name: "Multi-Source Feedback (MSF)", detail: "Feedback from colleagues and staff." },
+        { id: "logbook", name: "Procedural skills logbook", detail: "Keep it current from day one." },
+        { id: "mcq", name: "MCQ exam", detail: "Check enrolment windows on the ACRRM assessment dates page." },
+        { id: "stamps", name: "StAMPS", detail: "Structured Assessment using Multiple Patient Scenarios." }
+      ]
+    }
+  ];
+
+  const LOG_CATEGORIES = [
+    { id: "paeds", label: "Paediatric case (≤16 yrs)", target: 50 },
+    { id: "antenatal", label: "Antenatal case", target: 25 },
+    { id: "postnatal", label: "Postnatal case", target: 25 },
+    { id: "intrapartum", label: "Intrapartum (delivery or simulation)", target: 0 },
+    { id: "anaesthetic", label: "Anaesthetic procedure", target: 50 },
+    { id: "skin", label: "Skin procedure / excision", target: 0 },
+    { id: "emergency", label: "Emergency presentation", target: 0 },
+    { id: "procedure", label: "Other procedure", target: 0 },
+    { id: "other", label: "Other learning case", target: 0 }
+  ];
+
+  const DEFAULT_COURSES = [
+    { name: "ALS2 (Advanced Life Support Level 2)", note: "Needed for WACHS credentialing and ACRRM." },
+    { name: "REST (Rural Emergency Skills Training)", note: "ACRRM education requirement." },
+    { name: "Intrapartum simulation (REOT / PIMS / CRANA MEC)", note: "Covers the intrapartum part of the obstetric requirement." },
+    { name: "PFP foundation general practice modules", note: "Due within 3 months of starting the PFP." },
+    { name: "Cultural training (JCTS)", note: "Part of the ACRRM education program." },
+    { name: "Anaesthetics pathway (sessions / ProStart)", note: "10 half-day sessions + 50 logged procedures, or a certificate route." },
+    { name: "ACRRM MCQ", note: "" },
+    { name: "ACRRM StAMPS", note: "" }
+  ];
+
+  const DEFAULT_MILESTONES = [
+    { date: "2026-12-03", label: "ACRRM offers released" },
+    { date: "2027-01-12", label: "Start PFP – Kalbarri" },
+    { date: "2027-04-12", label: "PFP foundation modules due (approx. 3 months)" },
+    { date: "2027-08-02", label: "ACRRM training commences (AGPT)" }
+  ];
+
+  const RESOURCES = [
+    { group: "ACRRM", title: "Fellowship Training Handbook", url: "https://www.acrrm.org.au/docs/default-source/all-files/handbook-fellowship-training.pdf" },
+    { group: "ACRRM", title: "Training Program Requirements policy", url: "https://www.acrrm.org.au/docs/default-source/all-files/training-program-requirements-policy.pdf" },
+    { group: "ACRRM", title: "Assessment dates & enrolments", url: "https://acrrm.org.au/fellowship/discover-fellowship/assessment-dates-and-enrolments" },
+    { group: "ACRRM", title: "Core Generalist Training overview", url: "https://www.acrrm.org.au/fellowship/discover-fellowship/core-training" },
+    { group: "PFP & funding", title: "Pre-Fellowship Program (Dept of Health)", url: "https://www.health.gov.au/our-work/pre-fellowship-program" },
+    { group: "PFP & funding", title: "GP training incentive payments", url: "https://www.health.gov.au/our-work/gp-training-incentive-payments" },
+    { group: "PFP & funding", title: "Rural Health West – events & courses", url: "https://ruralhealthwest.com.au/events/" },
+    { group: "PFP & funding", title: "Rural Health West – financial support", url: "https://ruralhealthwest.com.au/t27k" },
+    { group: "Practice", title: "MBS Online (item lookup)", url: "https://www.mbsonline.gov.au" },
+    { group: "Practice", title: "RACGP – AI scribes guidance", url: "https://www.racgp.org.au/running-a-practice/technology/artificial-intelligence-ai/artificial-intelligence-ai-scribes" }
+  ];
+
+  const SECTIONS = [
+    { id: "overview", label: "Overview" },
+    { id: "training", label: "ACRRM Tracker" },
+    { id: "logbook", label: "Case Logbook" },
+    { id: "courses", label: "Courses" },
+    { id: "notes", label: "Study Notes" },
+    { id: "resources", label: "Resources" }
+  ];
+
+  let state = null;
+  let root = null;
+  let activeSection = "overview";
+  let editingNoteId = null;
+  let logFilter = "all";
+  let noteSearch = "";
+  let presSearch = "";
+  let presCategory = "all";
+  let presOpenId = null;
+
+  function presData() {
+    const d = window.VIVID_PRESENTATIONS;
+    return d && Array.isArray(d.items) ? d : null;
+  }
+
+  // ---------- helpers ----------
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c];
+    });
+  }
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function parseLocalDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  }
+  function daysUntil(iso) {
+    const d = parseLocalDate(iso);
+    if (!d) return null;
+    const t = parseLocalDate(todayISO());
+    return Math.round((d - t) / 86400000);
+  }
+  function formatDate(iso) {
+    const d = parseLocalDate(iso);
+    return d ? d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "";
+  }
+  function safeUrl(url) {
+    try {
+      const u = new URL(String(url).trim());
+      return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+    } catch (e) { return null; }
+  }
+  function statusOptions(current) {
+    return STATUSES.map(function (s) {
+      return '<option value="' + esc(s) + '"' + (s === current ? " selected" : "") + ">" + esc(s) + "</option>";
+    }).join("");
+  }
+  function categoryLabel(id) {
+    const c = LOG_CATEGORIES.find(function (x) { return x.id === id; });
+    return c ? c.label : id;
+  }
+  function download(filename, text, type) {
+    const blob = new Blob([text], { type: type || "application/octet-stream" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  // ---------- storage ----------
+  function defaults() {
+    return {
+      version: 1,
+      requirements: {},
+      log: [],
+      courses: DEFAULT_COURSES.map(function (c) { return { id: uid(), name: c.name, note: c.note, status: "Not started", date: "", cost: "", funding: "" }; }),
+      milestones: DEFAULT_MILESTONES.map(function (m) { return { id: uid(), date: m.date, label: m.label }; }),
+      notes: [],
+      links: []
+    };
+  }
+  function normalise(data) {
+    const base = defaults();
+    if (!data || typeof data !== "object") return base;
+    return {
+      version: 1,
+      requirements: data.requirements && typeof data.requirements === "object" ? data.requirements : {},
+      log: Array.isArray(data.log) ? data.log : [],
+      courses: Array.isArray(data.courses) ? data.courses : base.courses,
+      milestones: Array.isArray(data.milestones) ? data.milestones : base.milestones,
+      notes: Array.isArray(data.notes) ? data.notes : [],
+      links: Array.isArray(data.links) ? data.links : []
+    };
+  }
+  function load() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      return raw ? normalise(JSON.parse(raw)) : defaults();
+    } catch (e) {
+      return defaults();
+    }
+  }
+  function save() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setSaveStatus("Saved on this device");
+    } catch (e) {
+      setSaveStatus("Could not save in this browser – use Export to keep a copy.");
+    }
+  }
+  function setSaveStatus(text) {
+    const el = root && root.querySelector("#eduSaveStatus");
+    if (el) el.textContent = text;
+  }
+
+  // ---------- rendering ----------
+  function renderShell() {
+    root.innerHTML =
+      '<div class="edu-intro">' +
+        '<div><div class="section-title" style="margin:0">Education</div>' +
+        "<p>Your learning hub for the PFP and ACRRM Fellowship: track requirements, log de-identified cases, plan courses and keep study notes. " +
+        'Everything is stored in this browser only. <span id="eduSaveStatus"></span></p></div>' +
+        '<div class="edu-backup">' +
+          '<button class="edu-btn" type="button" data-action="export-json">Export backup</button>' +
+          '<button class="edu-btn" type="button" data-action="import-json">Import backup</button>' +
+          '<button class="edu-btn" type="button" data-action="print">Print</button>' +
+          '<input type="file" id="eduImportFile" accept="application/json,.json" hidden>' +
+        "</div>" +
+      "</div>" +
+      '<nav class="edu-subnav" aria-label="Education sections">' +
+        SECTIONS.map(function (s) {
+          return '<button type="button" data-action="section" data-section="' + s.id + '"' + (s.id === activeSection ? ' class="active"' : "") + ">" + esc(s.label) + "</button>";
+        }).join("") +
+      "</nav>" +
+      SECTIONS.map(function (s) {
+        return '<section class="edu-section' + (s.id === activeSection ? " active" : "") + '" id="edu-' + s.id + '"></section>';
+      }).join("");
+  }
+
+  function renderAll() {
+    renderOverview();
+    renderTraining();
+    renderLogbook();
+    renderCourses();
+    renderNotes();
+    renderResources();
+  }
+
+  function requirementStats() {
+    let total = 0, done = 0;
+    REQUIREMENT_GROUPS.forEach(function (g) {
+      g.items.forEach(function (item) {
+        total++;
+        const r = state.requirements[item.id];
+        if (r && DONE_STATUSES.indexOf(r.status) !== -1) done++;
+      });
+    });
+    return { total: total, done: done };
+  }
+
+  function logCount(categoryId) {
+    return state.log.filter(function (e) { return e.category === categoryId; }).length;
+  }
+
+  function progressBar(value, target) {
+    const pct = target > 0 ? Math.min(100, Math.round((value / target) * 100)) : 0;
+    return '<div class="edu-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + target + '" aria-valuenow="' + value + '"><span style="width:' + pct + '%"></span></div>';
+  }
+
+  function renderOverview() {
+    const el = root.querySelector("#edu-overview");
+    const stats = requirementStats();
+    const milestones = state.milestones.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    const targeted = LOG_CATEGORIES.filter(function (c) { return c.target > 0; });
+
+    el.innerHTML =
+      '<div class="edu-grid">' +
+        '<div class="edu-card"><h3>Key dates</h3>' +
+          (milestones.length ? milestones.map(function (m) {
+            const d = daysUntil(m.date);
+            let pill = "";
+            if (d !== null) {
+              if (d < 0) pill = '<span class="edu-pill done">Done</span>';
+              else if (d === 0) pill = '<span class="edu-pill soon">Today</span>';
+              else pill = '<span class="edu-pill' + (d <= 30 ? " soon" : "") + '">' + d + " day" + (d === 1 ? "" : "s") + "</span>";
+            }
+            return '<div class="edu-row"><div><div class="edu-row-title">' + esc(m.label) + '</div><div class="edu-row-sub">' + esc(formatDate(m.date)) + "</div></div>" +
+              '<div style="display:flex;gap:6px;align-items:center">' + pill + '<button class="edu-btn small danger" type="button" data-action="delete-milestone" data-id="' + esc(m.id) + '" aria-label="Delete date">×</button></div></div>';
+          }).join("") : '<div class="edu-empty">No dates yet.</div>') +
+          '<div class="edu-form edu-form-2"><input type="date" id="eduMilestoneDate"><input type="text" id="eduMilestoneLabel" placeholder="What is happening?"></div>' +
+          '<button class="edu-btn primary" type="button" data-action="add-milestone">Add date</button>' +
+        "</div>" +
+        '<div class="edu-card"><h3>Fellowship progress</h3>' +
+          '<div class="edu-stat"><div class="edu-stat-top"><span>Requirements complete</span><span>' + stats.done + " / " + stats.total + "</span></div>" + progressBar(stats.done, stats.total) + "</div>" +
+          "<h4>Logbook targets</h4>" +
+          targeted.map(function (c) {
+            const n = logCount(c.id);
+            return '<div class="edu-stat"><div class="edu-stat-top"><span>' + esc(c.label) + "</span><span>" + n + " / " + c.target + "</span></div>" + progressBar(n, c.target) + "</div>";
+          }).join("") +
+          '<p class="edu-muted">Targets reflect the ACRRM GP-placement routes for paediatrics, obstetrics and anaesthetics. Prior hospital terms may be recognised instead (RPL).</p>' +
+        "</div>" +
+        '<div class="edu-card"><h3>Quick add</h3>' +
+          '<p class="edu-muted">Jump straight to the most common tasks.</p>' +
+          '<button class="edu-btn" type="button" data-action="section" data-section="logbook">Log a case</button>' +
+          '<button class="edu-btn" type="button" data-action="section" data-section="notes">Write a study note</button>' +
+          '<button class="edu-btn" type="button" data-action="section" data-section="courses">Update courses</button>' +
+          '<button class="edu-btn" type="button" data-action="section" data-section="training">Update ACRRM tracker</button>' +
+          '<button class="edu-btn" type="button" data-action="section" data-section="resources">Approaching common presentations</button>' +
+        "</div>" +
+      "</div>";
+  }
+
+  function renderTraining() {
+    const el = root.querySelector("#edu-training");
+    const stats = requirementStats();
+    el.innerHTML =
+      '<div class="edu-card" style="margin-bottom:14px"><div class="edu-stat"><div class="edu-stat-top"><span>Overall</span><span>' + stats.done + " / " + stats.total + " complete</span></div>" + progressBar(stats.done, stats.total) + "</div>" +
+      '<p class="edu-muted">Summarised from the ACRRM Training Handbook (Jan 2026). Always confirm details against the current handbook and with your training team.</p></div>' +
+      '<div class="edu-grid">' +
+      REQUIREMENT_GROUPS.map(function (g) {
+        return '<div class="edu-card"><h3>' + esc(g.title) + "</h3>" +
+          g.items.map(function (item) {
+            const r = state.requirements[item.id] || {};
+            return '<div class="edu-row"><div><div class="edu-row-title">' + esc(item.name) + '</div><div class="edu-row-sub">' + esc(item.detail) + "</div>" +
+              '<input class="edu-note-input" type="text" placeholder="Notes (e.g. where/when, RPL evidence)" value="' + esc(r.note || "") + '" data-field="req-note" data-id="' + item.id + '"></div>' +
+              '<select class="edu-status" data-field="req-status" data-id="' + item.id + '" aria-label="Status for ' + esc(item.name) + '">' + statusOptions(r.status || "Not started") + "</select></div>";
+          }).join("") +
+          "</div>";
+      }).join("") +
+      "</div>";
+  }
+
+  function renderLogbook() {
+    const el = root.querySelector("#edu-logbook");
+    const entries = state.log
+      .filter(function (e) { return logFilter === "all" || e.category === logFilter; })
+      .slice()
+      .sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || String(b.created || "").localeCompare(String(a.created || "")); });
+
+    el.innerHTML =
+      '<div class="edu-warning"><strong>De-identified only.</strong> Do not enter names, dates of birth, addresses, Medicare or record numbers, or any detail that could identify a patient. Record age band, presentation and what you did or learned.</div>' +
+      '<div class="edu-grid" style="margin-top:14px">' +
+        '<div class="edu-card"><h3>Add entry</h3><div class="edu-form">' +
+          '<div class="edu-form-2"><input type="date" id="eduLogDate" value="' + todayISO() + '" aria-label="Date">' +
+          '<select id="eduLogCategory" aria-label="Category">' + LOG_CATEGORIES.map(function (c) { return '<option value="' + c.id + '">' + esc(c.label) + "</option>"; }).join("") + "</select></div>" +
+          '<div class="edu-form-2"><input type="text" id="eduLogSetting" placeholder="Setting (e.g. Kalbarri GP, Health Centre ED)"><input type="text" id="eduLogSupervisor" placeholder="Supervisor (optional)"></div>' +
+          '<textarea id="eduLogSummary" placeholder="e.g. 4yo, febrile illness, examined, safety-netted. Learning: ..."></textarea>' +
+          '<button class="edu-btn primary" type="button" data-action="add-log">Add to logbook</button>' +
+        "</div></div>" +
+        '<div class="edu-card"><h3>Totals</h3>' +
+          LOG_CATEGORIES.map(function (c) {
+            const n = logCount(c.id);
+            return c.target > 0
+              ? '<div class="edu-stat"><div class="edu-stat-top"><span>' + esc(c.label) + "</span><span>" + n + " / " + c.target + "</span></div>" + progressBar(n, c.target) + "</div>"
+              : '<div class="edu-stat-top"><span>' + esc(c.label) + "</span><span>" + n + "</span></div>";
+          }).join("") +
+          '<button class="edu-btn" type="button" data-action="export-log-csv">Export logbook (CSV)</button>' +
+        "</div>" +
+      "</div>" +
+      '<div class="edu-card" style="margin-top:14px"><div class="edu-item-top"><h3>Entries (' + entries.length + ")</h3>" +
+        '<select id="eduLogFilter" style="max-width:260px" aria-label="Filter entries"><option value="all">All categories</option>' +
+        LOG_CATEGORIES.map(function (c) { return '<option value="' + c.id + '"' + (logFilter === c.id ? " selected" : "") + ">" + esc(c.label) + "</option>"; }).join("") +
+        "</select></div>" +
+        '<div class="edu-list">' +
+        (entries.length ? entries.map(function (e) {
+          return '<div class="edu-item"><div class="edu-item-top"><div><span class="edu-pill">' + esc(categoryLabel(e.category)) + '</span> <span class="edu-muted">' + esc(formatDate(e.date)) +
+            (e.setting ? " · " + esc(e.setting) : "") + (e.supervisor ? " · Sup: " + esc(e.supervisor) : "") + "</span></div>" +
+            '<button class="edu-btn small danger" type="button" data-action="delete-log" data-id="' + esc(e.id) + '" aria-label="Delete entry">×</button></div>' +
+            '<div class="edu-item-body">' + esc(e.summary) + "</div></div>";
+        }).join("") : '<div class="edu-empty">No entries yet.</div>') +
+        "</div></div>";
+  }
+
+  function renderCourses() {
+    const el = root.querySelector("#edu-courses");
+    el.innerHTML =
+      '<div class="edu-card"><h3>Courses &amp; certificates</h3>' +
+      '<p class="edu-muted">Track dates, costs and who is paying (practice, Rural Health West grant, PD allowance, self).</p>' +
+      (state.courses.length ? state.courses.map(function (c) {
+        return '<div class="edu-row"><div><div class="edu-row-title">' + esc(c.name) + "</div>" + (c.note ? '<div class="edu-row-sub">' + esc(c.note) + "</div>" : "") +
+          '<div class="edu-form-2" style="margin-top:6px">' +
+            '<input type="date" value="' + esc(c.date || "") + '" data-field="course-date" data-id="' + esc(c.id) + '" aria-label="Course date">' +
+            '<input type="text" value="' + esc(c.cost || "") + '" placeholder="Cost ($)" data-field="course-cost" data-id="' + esc(c.id) + '" aria-label="Cost">' +
+          "</div>" +
+          '<input class="edu-note-input" type="text" value="' + esc(c.funding || "") + '" placeholder="Funding / reimbursement" data-field="course-funding" data-id="' + esc(c.id) + '"></div>' +
+          '<div style="display:grid;gap:6px;justify-items:end"><select class="edu-status" data-field="course-status" data-id="' + esc(c.id) + '" aria-label="Status for ' + esc(c.name) + '">' + statusOptions(c.status || "Not started") + "</select>" +
+          '<button class="edu-btn small danger" type="button" data-action="delete-course" data-id="' + esc(c.id) + '">Remove</button></div></div>';
+      }).join("") : '<div class="edu-empty">No courses yet.</div>') +
+      '<div class="edu-form edu-form-2" style="margin-top:8px"><input type="text" id="eduCourseName" placeholder="Add a course (e.g. APLS, EMST)"><button class="edu-btn primary" type="button" data-action="add-course">Add course</button></div>' +
+      "</div>";
+  }
+
+  function renderNotes() {
+    const el = root.querySelector("#edu-notes");
+    const editing = editingNoteId ? state.notes.find(function (n) { return n.id === editingNoteId; }) : null;
+    el.innerHTML =
+      '<div class="edu-grid">' +
+        '<div class="edu-card"><h3>' + (editing ? "Edit note" : "New study note") + '</h3><div class="edu-form">' +
+          '<input type="text" id="eduNoteTopic" placeholder="Topic (e.g. Paediatric fever, MBS skin items)" value="' + esc(editing ? editing.topic : "") + '">' +
+          '<input type="text" id="eduNoteTags" placeholder="Tags, comma separated (e.g. paeds, ED, billing)" value="' + esc(editing ? editing.tags : "") + '">' +
+          '<textarea id="eduNoteBody" style="min-height:180px" placeholder="Key points, guideline references, pearls...">' + esc(editing ? editing.body : "") + "</textarea>" +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="edu-btn primary" type="button" data-action="save-note">' + (editing ? "Save changes" : "Save note") + "</button>" +
+          (editing ? '<button class="edu-btn" type="button" data-action="cancel-note">Cancel</button>' : "") + "</div>" +
+        "</div></div>" +
+        '<div class="edu-card"><h3 id="eduNotesHeading">Notes</h3>' +
+          '<input type="search" id="eduNoteSearch" placeholder="Search notes" value="' + esc(noteSearch) + '">' +
+          '<div class="edu-list" id="eduNotesList"></div>' +
+        "</div>" +
+      "</div>";
+    renderNotesList();
+  }
+
+  function renderNotesList() {
+    const list = root.querySelector("#eduNotesList");
+    if (!list) return;
+    const q = noteSearch.trim().toLowerCase();
+    const notes = state.notes
+      .filter(function (n) { return !q || ((n.topic || "") + " " + (n.tags || "") + " " + (n.body || "")).toLowerCase().indexOf(q) !== -1; })
+      .slice()
+      .sort(function (a, b) { return String(b.updated || "").localeCompare(String(a.updated || "")); });
+    const heading = root.querySelector("#eduNotesHeading");
+    if (heading) heading.textContent = "Notes (" + notes.length + ")";
+    list.innerHTML = notes.length ? notes.map(function (n) {
+      return '<div class="edu-item"><div class="edu-item-top"><div><div class="edu-row-title">' + esc(n.topic || "Untitled") + "</div>" +
+        (n.tags ? '<div class="edu-muted">' + String(n.tags).split(",").map(function (t) { return t.trim(); }).filter(Boolean).map(function (t) { return '<span class="edu-pill">' + esc(t) + "</span>"; }).join(" ") + "</div>" : "") + "</div>" +
+        '<div style="display:flex;gap:6px"><button class="edu-btn small" type="button" data-action="copy-note" data-id="' + esc(n.id) + '">Copy</button>' +
+        '<button class="edu-btn small" type="button" data-action="edit-note" data-id="' + esc(n.id) + '">Edit</button>' +
+        '<button class="edu-btn small danger" type="button" data-action="delete-note" data-id="' + esc(n.id) + '" aria-label="Delete note">×</button></div></div>' +
+        '<div class="edu-item-body">' + esc(n.body) + "</div></div>";
+    }).join("") : '<div class="edu-empty">' + (q ? "No matching notes." : "No notes yet.") + "</div>";
+  }
+
+  function renderResources() {
+    const el = root.querySelector("#edu-resources");
+    const groups = {};
+    RESOURCES.forEach(function (r) { (groups[r.group] = groups[r.group] || []).push(r); });
+    el.innerHTML =
+      '<div id="eduPresLibrary" style="margin-bottom:14px"></div>' +
+      '<div class="edu-grid">' +
+      Object.keys(groups).map(function (g) {
+        return '<div class="edu-card edu-links"><h3>' + esc(g) + "</h3>" +
+          groups[g].map(function (r) { return '<a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">' + esc(r.title) + " ↗</a>"; }).join("") + "</div>";
+      }).join("") +
+      '<div class="edu-card edu-links"><h3>My links</h3>' +
+        (state.links.length ? state.links.map(function (l) {
+          return '<div class="edu-item-top"><a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.title) + ' ↗</a><button class="edu-btn small danger" type="button" data-action="delete-link" data-id="' + esc(l.id) + '" aria-label="Delete link">×</button></div>';
+        }).join("") : '<div class="edu-empty">Add courses, podcasts or guidelines you use.</div>') +
+        '<div class="edu-form"><input type="text" id="eduLinkTitle" placeholder="Title"><input type="url" id="eduLinkUrl" placeholder="https://..."><button class="edu-btn primary" type="button" data-action="add-link">Add link</button></div>' +
+      "</div></div>";
+    renderPresLibrary();
+  }
+
+  // ---------- Approaching common presentations ----------
+  function sourceLinks(sources) {
+    return (sources || []).map(function (s) {
+      const url = safeUrl(s.url);
+      return url ? '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + " ↗</a></li>" : "<li>" + esc(s.title) + "</li>";
+    }).join("");
+  }
+
+  function bulletList(items) {
+    return '<ul class="edu-bullets">' + (items || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
+  }
+
+  function renderPresLibrary() {
+    const host = root.querySelector("#eduPresLibrary");
+    if (!host) return;
+    const data = presData();
+    if (!data) {
+      host.innerHTML = '<div class="edu-card"><h3>Approaching common presentations</h3><div class="edu-empty">The presentations library did not load.</div></div>';
+      return;
+    }
+    if (presOpenId) { renderPresDetail(host, data); return; }
+    host.innerHTML =
+      '<div class="edu-card">' +
+        '<div class="edu-item-top"><div><h3>Approaching common presentations</h3>' +
+        '<p class="edu-muted" style="margin:4px 0 0">Educational outlines with a Kalbarri/rural lens. Sources checked ' + esc(formatDate(data.reviewed)) + '. Always confirm against the linked guideline and eTG before acting.</p></div></div>' +
+        '<details class="edu-kalbarri"><summary>' + esc(data.kalbarri.title) + "</summary>" + bulletList(data.kalbarri.points) +
+          '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(data.kalbarri.sources) + "</ul></div></details>" +
+        '<div class="edu-form-2"><input type="search" id="eduPresSearch" placeholder="Search presentations (e.g. chest pain, snake, croup)" value="' + esc(presSearch) + '" aria-label="Search presentations">' +
+        '<select id="eduPresCategory" aria-label="Filter by category"><option value="all">All categories</option>' +
+          data.categories.map(function (c) { return '<option value="' + esc(c) + '"' + (presCategory === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
+        "</select></div>" +
+        '<div class="edu-pres-grid" id="eduPresList"></div>' +
+      "</div>";
+    renderPresList();
+  }
+
+  function renderPresList() {
+    const list = root.querySelector("#eduPresList");
+    const data = presData();
+    if (!list || !data) return;
+    const q = presSearch.trim().toLowerCase();
+    const items = data.items.filter(function (it) {
+      if (presCategory !== "all" && it.category !== presCategory) return false;
+      if (!q) return true;
+      return (it.title + " " + it.category + " " + (it.tags || []).join(" ") + " " + it.overview).toLowerCase().indexOf(q) !== -1;
+    }).slice().sort(function (a, b) { return a.title.localeCompare(b.title); });
+    list.innerHTML = items.length ? items.map(function (it) {
+      return '<button type="button" class="edu-pres-item" data-action="open-pres" data-id="' + esc(it.id) + '">' +
+        '<span class="edu-row-title">' + esc(it.title) + '</span><span class="edu-muted">' + esc(it.category) + "</span></button>";
+    }).join("") : '<div class="edu-empty">No presentations match.</div>';
+  }
+
+  function renderPresDetail(host, data) {
+    const it = data.items.find(function (x) { return x.id === presOpenId; });
+    if (!it) { presOpenId = null; renderPresLibrary(); return; }
+    const sections = [
+      ["Approach / history", it.approach],
+      ["Examination", it.exam],
+      ["Investigations", it.investigations],
+      ["Management", it.management],
+      ["Red flags – don't miss", it.redFlags, "danger"],
+      ["Kalbarri / rural context", it.kalbarri, "local"]
+    ];
+    host.innerHTML =
+      '<div class="edu-card edu-pres-detail">' +
+        '<div class="edu-item-top"><button class="edu-btn" type="button" data-action="close-pres">← All presentations</button>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="edu-btn" type="button" data-action="pres-to-note" data-id="' + esc(it.id) + '">Save to study notes</button>' +
+        '<button class="edu-btn" type="button" data-action="print">Print</button></div></div>' +
+        '<div><span class="edu-pill">' + esc(it.category) + '</span><h3 style="margin-top:8px;font-size:18px">' + esc(it.title) + "</h3>" +
+        '<p style="margin:6px 0 0;line-height:1.5;font-size:14px">' + esc(it.overview) + "</p></div>" +
+        '<div class="edu-pres-sections">' +
+          sections.map(function (sec) {
+            return '<section class="edu-pres-section' + (sec[2] ? " " + sec[2] : "") + '"><h4>' + esc(sec[0]) + "</h4>" + bulletList(sec[1]) + "</section>";
+          }).join("") +
+        "</div>" +
+        '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(it.sources) + "</ul></div>" +
+        '<p class="edu-muted">Educational summary for a clinician in training, not a protocol. Check doses, thresholds and local WACHS policy, and seek senior/ETS advice for unwell patients.</p>' +
+      "</div>";
+    host.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function presentationAsText(it) {
+    const block = function (title, items) { return title + ":\n" + (items || []).map(function (t) { return "- " + t; }).join("\n"); };
+    return [
+      it.overview, "",
+      block("Approach / history", it.approach), "",
+      block("Examination", it.exam), "",
+      block("Investigations", it.investigations), "",
+      block("Management", it.management), "",
+      block("Red flags", it.redFlags), "",
+      block("Kalbarri / rural context", it.kalbarri), "",
+      block("Sources", (it.sources || []).map(function (s) { return s.title + " – " + s.url; }))
+    ].join("\n");
+  }
+
+  // ---------- actions ----------
+  function value(id) { const el = root.querySelector("#" + id); return el ? el.value.trim() : ""; }
+
+  const actions = {
+    "section": function (btn) {
+      activeSection = btn.getAttribute("data-section");
+      root.querySelectorAll(".edu-subnav button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-section") === activeSection); });
+      root.querySelectorAll(".edu-section").forEach(function (s) { s.classList.toggle("active", s.id === "edu-" + activeSection); });
+    },
+    "add-milestone": function () {
+      const date = value("eduMilestoneDate"), label = value("eduMilestoneLabel");
+      if (!date || !label) return alertInline("eduMilestoneLabel", "Add a date and a description.");
+      state.milestones.push({ id: uid(), date: date, label: label });
+      save(); renderOverview();
+    },
+    "delete-milestone": function (btn) {
+      state.milestones = state.milestones.filter(function (m) { return m.id !== btn.getAttribute("data-id"); });
+      save(); renderOverview();
+    },
+    "add-log": function () {
+      const summary = value("eduLogSummary");
+      if (!summary) return alertInline("eduLogSummary", "Add a short de-identified summary.");
+      state.log.push({
+        id: uid(), created: new Date().toISOString(),
+        date: value("eduLogDate") || todayISO(), category: value("eduLogCategory") || "other",
+        setting: value("eduLogSetting"), supervisor: value("eduLogSupervisor"), summary: summary
+      });
+      save(); renderLogbook(); renderOverview();
+    },
+    "delete-log": function (btn) {
+      if (!window.confirm("Delete this logbook entry?")) return;
+      state.log = state.log.filter(function (e) { return e.id !== btn.getAttribute("data-id"); });
+      save(); renderLogbook(); renderOverview();
+    },
+    "export-log-csv": function () {
+      const rows = [["Date", "Category", "Setting", "Supervisor", "Summary"]].concat(
+        state.log.slice().sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); })
+          .map(function (e) { return [e.date, categoryLabel(e.category), e.setting || "", e.supervisor || "", e.summary || ""]; })
+      );
+      const csv = rows.map(function (r) {
+        return r.map(function (c) {
+          let s = String(c == null ? "" : c);
+          if (/^[=+\-@]/.test(s)) s = "'" + s; // avoid spreadsheet formula injection
+          return '"' + s.replace(/"/g, '""') + '"';
+        }).join(",");
+      }).join("\r\n");
+      download("vivid-medi-logbook-" + todayISO() + ".csv", csv, "text/csv");
+    },
+    "add-course": function () {
+      const name = value("eduCourseName");
+      if (!name) return alertInline("eduCourseName", "Enter a course name.");
+      state.courses.push({ id: uid(), name: name, note: "", status: "Planned", date: "", cost: "", funding: "" });
+      save(); renderCourses();
+    },
+    "delete-course": function (btn) {
+      if (!window.confirm("Remove this course?")) return;
+      state.courses = state.courses.filter(function (c) { return c.id !== btn.getAttribute("data-id"); });
+      save(); renderCourses();
+    },
+    "save-note": function () {
+      const topic = value("eduNoteTopic"), tags = value("eduNoteTags"), body = value("eduNoteBody");
+      if (!topic && !body) return alertInline("eduNoteBody", "Add a topic or some notes.");
+      const now = new Date().toISOString();
+      const existing = editingNoteId && state.notes.find(function (n) { return n.id === editingNoteId; });
+      if (existing) { existing.topic = topic; existing.tags = tags; existing.body = body; existing.updated = now; }
+      else state.notes.push({ id: uid(), topic: topic, tags: tags, body: body, created: now, updated: now });
+      editingNoteId = null;
+      save(); renderNotes();
+    },
+    "cancel-note": function () { editingNoteId = null; renderNotes(); },
+    "edit-note": function (btn) { editingNoteId = btn.getAttribute("data-id"); renderNotes(); const t = root.querySelector("#eduNoteTopic"); if (t) t.focus(); },
+    "delete-note": function (btn) {
+      if (!window.confirm("Delete this note?")) return;
+      state.notes = state.notes.filter(function (n) { return n.id !== btn.getAttribute("data-id"); });
+      const wasEditing = editingNoteId === btn.getAttribute("data-id");
+      if (wasEditing) editingNoteId = null;
+      save();
+      if (wasEditing) renderNotes(); else renderNotesList();
+    },
+    "copy-note": function (btn) {
+      const n = state.notes.find(function (x) { return x.id === btn.getAttribute("data-id"); });
+      if (n && navigator.clipboard) navigator.clipboard.writeText((n.topic ? n.topic + "\n\n" : "") + n.body).catch(function () {});
+    },
+    "add-link": function () {
+      const title = value("eduLinkTitle"), url = safeUrl(value("eduLinkUrl"));
+      if (!url) return alertInline("eduLinkUrl", "Enter a full web address starting with https://");
+      state.links.push({ id: uid(), title: title || url, url: url });
+      save(); renderResources();
+    },
+    "delete-link": function (btn) {
+      state.links = state.links.filter(function (l) { return l.id !== btn.getAttribute("data-id"); });
+      save(); renderResources();
+    },
+    "open-pres": function (btn) { presOpenId = btn.getAttribute("data-id"); renderPresLibrary(); },
+    "close-pres": function () {
+      presOpenId = null; renderPresLibrary();
+      const box = root.querySelector("#eduPresSearch"); if (box) box.focus();
+    },
+    "pres-to-note": function (btn) {
+      const data = presData();
+      const it = data && data.items.find(function (x) { return x.id === btn.getAttribute("data-id"); });
+      if (!it) return;
+      const now = new Date().toISOString();
+      state.notes.push({ id: uid(), topic: it.title, tags: "presentation, " + it.category, body: presentationAsText(it), created: now, updated: now });
+      save(); renderNotes();
+      btn.textContent = "Saved to study notes ✓";
+      btn.disabled = true;
+    },
+    "export-json": function () {
+      download("vivid-medi-education-" + todayISO() + ".json", JSON.stringify(state, null, 2), "application/json");
+    },
+    "import-json": function () {
+      const input = root.querySelector("#eduImportFile");
+      if (input) input.click();
+    },
+    "print": function () { window.print(); }
+  };
+
+  function alertInline(inputId, message) {
+    const el = root.querySelector("#" + inputId);
+    if (el) { el.setCustomValidity(message); el.reportValidity(); setTimeout(function () { el.setCustomValidity(""); }, 2500); }
+  }
+
+  function onClick(event) {
+    const btn = event.target.closest("[data-action]");
+    if (!btn || !root.contains(btn)) return;
+    const fn = actions[btn.getAttribute("data-action")];
+    if (fn) fn(btn);
+  }
+
+  function onChange(event) {
+    const el = event.target;
+    if (el.id === "eduLogFilter") { logFilter = el.value; renderLogbook(); return; }
+    if (el.id === "eduPresCategory") { presCategory = el.value; renderPresList(); return; }
+    if (el.id === "eduImportFile") { importFile(el); return; }
+    const field = el.getAttribute("data-field");
+    if (!field) return;
+    const id = el.getAttribute("data-id");
+    if (field === "req-status" || field === "req-note") {
+      const r = state.requirements[id] || (state.requirements[id] = { status: "Not started", note: "" });
+      if (field === "req-status") r.status = el.value; else r.note = el.value;
+      save();
+      if (field === "req-status") { renderOverview(); renderTraining(); }
+      return;
+    }
+    const course = state.courses.find(function (c) { return c.id === id; });
+    if (!course) return;
+    if (field === "course-status") course.status = el.value;
+    if (field === "course-date") course.date = el.value;
+    if (field === "course-cost") course.cost = el.value;
+    if (field === "course-funding") course.funding = el.value;
+    save();
+  }
+
+  function onInput(event) {
+    if (event.target.id === "eduNoteSearch") {
+      noteSearch = event.target.value;
+      renderNotesList();
+    }
+    if (event.target.id === "eduPresSearch") {
+      presSearch = event.target.value;
+      renderPresList();
+    }
+  }
+
+  function importFile(input) {
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { window.alert("That file is too large to be an Education backup."); return; }
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!data || typeof data !== "object" || !("requirements" in data || "log" in data || "notes" in data)) throw new Error("not a backup");
+        if (!window.confirm("Replace your current Education data with this backup?")) return;
+        state = normalise(data);
+        save(); renderAll();
+      } catch (e) {
+        window.alert("Could not read that file. Choose a backup exported from the Education tab.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function init() {
+    root = document.getElementById("education-tab");
+    if (!root || root.getAttribute("data-edu-ready") === "1") return;
+    root.setAttribute("data-edu-ready", "1");
+    state = load();
+    renderShell();
+    renderAll();
+    root.addEventListener("click", onClick);
+    root.addEventListener("change", onChange);
+    root.addEventListener("input", onInput);
+  }
+
+  window.VividEducation = { init: init };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

@@ -1,0 +1,63 @@
+/* Education tab: learning hub. Uses the host page's CSS variables (--panel, --line, --text, --muted, --accent, --ok, --danger). */
+#education-tab .edu-intro{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+#education-tab .edu-intro p{margin:4px 0 0;color:var(--muted);font-size:13px;max-width:680px;line-height:1.45}
+#education-tab .edu-backup{display:flex;gap:8px;flex-wrap:wrap}
+#education-tab .edu-subnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#education-tab .edu-subnav button{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+#education-tab .edu-subnav button.active{color:var(--text);border-color:var(--accent);background:linear-gradient(120deg,#2e7acb2a,#18a4b82a)}
+#education-tab .edu-section{display:none}
+#education-tab .edu-section.active{display:block}
+#education-tab .edu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+#education-tab .edu-card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px;display:grid;gap:10px;align-content:start}
+#education-tab .edu-card h3{margin:0;font-size:15px}
+#education-tab .edu-card h4{margin:6px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#education-tab .edu-muted{color:var(--muted);font-size:12px;line-height:1.45}
+#education-tab .edu-warning{border:1px solid #f8717166;background:#f871711a;color:var(--text);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45}
+#education-tab .edu-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#education-tab .edu-row:first-of-type{border-top:0}
+#education-tab .edu-row-title{font-weight:700;font-size:13px}
+#education-tab .edu-row-sub{color:var(--muted);font-size:12px;line-height:1.4;margin-top:2px}
+#education-tab .edu-form{display:grid;gap:8px}
+#education-tab .edu-form-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#education-tab input,#education-tab select,#education-tab textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;background:#0000001c;color:var(--text);font-family:inherit}
+#education-tab textarea{min-height:90px;resize:vertical}
+#education-tab .edu-status{min-width:130px;min-height:34px;padding:6px 8px}
+#education-tab .edu-note-input{margin-top:6px;font-size:12px;padding:6px 8px}
+#education-tab .edu-btn{height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+#education-tab .edu-btn:hover{border-color:var(--accent);color:var(--accent)}
+#education-tab .edu-btn.primary{background:linear-gradient(135deg,#2cc6f0,#0d8fe0);border-color:transparent;color:#04121f}
+#education-tab .edu-btn.danger{color:var(--danger);border-color:#f8717144}
+#education-tab .edu-btn.small{height:26px;padding:0 8px;font-size:12px}
+#education-tab .edu-bar{height:8px;border-radius:999px;background:#ffffff14;overflow:hidden}
+#education-tab .edu-bar span{display:block;height:100%;background:linear-gradient(90deg,#25aee4,#35c9a0);border-radius:999px}
+#education-tab .edu-stat{display:grid;gap:6px}
+#education-tab .edu-stat-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+#education-tab .edu-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--line);color:var(--muted)}
+#education-tab .edu-pill.done{color:var(--ok);border-color:#35c9a066}
+#education-tab .edu-pill.soon{color:#f5b84a;border-color:#f5b84a66}
+#education-tab .edu-list{display:grid;gap:8px;max-height:420px;overflow:auto}
+#education-tab .edu-item{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:4px}
+#education-tab .edu-item-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+#education-tab .edu-item-body{font-size:13px;white-space:pre-wrap;line-height:1.45}
+#education-tab .edu-links a{color:var(--accent);text-decoration:none;font-weight:700;font-size:13px}
+#education-tab .edu-links a:hover{text-decoration:underline}
+#education-tab .edu-empty{color:var(--muted);font-size:13px;padding:6px 0}
+html[data-stealth="on"] #education-tab .edu-card,html[data-stealth="on"] #education-tab .edu-item{background:#fff;border-color:#d0d0d0}
+html[data-stealth="on"] #education-tab input,html[data-stealth="on"] #education-tab select,html[data-stealth="on"] #education-tab textarea{background:#fff;border-color:#d0d0d0;color:#000}
+html[data-stealth="on"] #education-tab .edu-btn.primary{background:#e8e8e8;color:#333;border-color:#c6c6c6}
+#education-tab .edu-pres-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;max-height:520px;overflow:auto}
+#education-tab .edu-pres-item{display:grid;gap:3px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--text);cursor:pointer;font:inherit}
+#education-tab .edu-pres-item:hover{border-color:var(--accent)}
+#education-tab .edu-pres-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+#education-tab .edu-pres-section{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+#education-tab .edu-pres-section h4{margin:0 0 6px}
+#education-tab .edu-pres-section.danger{border-color:#f8717166;background:#f871710f}
+#education-tab .edu-pres-section.local{border-color:#35c9a066;background:#35c9a00f}
+#education-tab .edu-bullets{margin:0;padding-left:18px;display:grid;gap:5px;font-size:13px;line-height:1.45}
+#education-tab .edu-sources{margin:4px 0 0;padding-left:18px;display:grid;gap:4px}
+#education-tab .edu-kalbarri{border:1px solid #35c9a066;border-radius:10px;padding:8px 12px;background:#35c9a00f}
+#education-tab .edu-kalbarri summary{cursor:pointer;font-weight:700;font-size:13px}
+#education-tab .edu-kalbarri .edu-bullets{margin-top:8px}
+@media print{#education-tab .edu-pres-detail .edu-btn{display:none}}
+@media (max-width:700px){#education-tab .edu-form-2{grid-template-columns:1fr}#education-tab .edu-row{grid-template-columns:1fr}}
+@media print{#education-tab .edu-backup,#education-tab .edu-subnav,#education-tab .edu-form,#education-tab .edu-btn{display:none}}
