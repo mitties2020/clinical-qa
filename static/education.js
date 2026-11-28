@@ -114,6 +114,9 @@
   let presSearch = "";
   let presCategory = "all";
   let presOpenId = null;
+  let libMode = "presentations";
+  let procOpenId = null;
+  let procCategory = "all";
 
   function presData() {
     const d = window.VIVID_PRESENTATIONS;
@@ -308,7 +311,7 @@
           '<button class="edu-btn" type="button" data-action="section" data-section="notes">Write a study note</button>' +
           '<button class="edu-btn" type="button" data-action="section" data-section="courses">Update courses</button>' +
           '<button class="edu-btn" type="button" data-action="section" data-section="training">Update ACRRM tracker</button>' +
-          '<button class="edu-btn" type="button" data-action="section" data-section="resources">Approaching common presentations</button>' +
+          '<button class="edu-btn" type="button" data-action="section" data-section="resources">Clinical library: presentations &amp; procedures</button>' +
         "</div>" +
       "</div>";
   }
@@ -453,36 +456,60 @@
     renderPresLibrary();
   }
 
-  // ---------- Approaching common presentations ----------
+  // ---------- Clinical library: presentations + procedures ----------
+  function procData() {
+    const d = window.VIVID_PROCEDURES;
+    return d && Array.isArray(d.items) ? d : null;
+  }
+
   function sourceLinks(sources) {
     return (sources || []).map(function (s) {
-      const url = safeUrl(s.url);
+      const url = s.url ? safeUrl(s.url) : null;
       return url ? '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.title) + " ↗</a></li>" : "<li>" + esc(s.title) + "</li>";
     }).join("");
   }
 
-  function bulletList(items) {
-    return '<ul class="edu-bullets">' + (items || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
+  function bulletList(items, ordered) {
+    const tag = ordered ? "ol" : "ul";
+    return "<" + tag + ' class="edu-bullets">' + (items || []).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</" + tag + ">";
+  }
+
+  function section(title, items, cls, ordered) {
+    if (!items || (Array.isArray(items) && !items.length)) return "";
+    const body = Array.isArray(items) ? bulletList(items, ordered) : '<p class="edu-para">' + esc(items) + "</p>";
+    return '<section class="edu-pres-section' + (cls ? " " + cls : "") + '"><h4>' + esc(title) + "</h4>" + body + "</section>";
   }
 
   function renderPresLibrary() {
     const host = root.querySelector("#eduPresLibrary");
     if (!host) return;
     const data = presData();
+    const procs = procData();
     if (!data) {
-      host.innerHTML = '<div class="edu-card"><h3>Approaching common presentations</h3><div class="edu-empty">The presentations library did not load.</div></div>';
+      host.innerHTML = '<div class="edu-card"><h3>Clinical library</h3><div class="edu-empty">The clinical library did not load.</div></div>';
       return;
     }
-    if (presOpenId) { renderPresDetail(host, data); return; }
+    if (libMode === "presentations" && presOpenId) { renderPresDetail(host, data); return; }
+    if (libMode === "procedures" && procOpenId && procs) { renderProcDetail(host, procs); return; }
+    const isPres = libMode === "presentations";
+    const cats = isPres ? data.categories : (procs ? procs.categories : []);
+    const currentCat = isPres ? presCategory : procCategory;
     host.innerHTML =
       '<div class="edu-card">' +
-        '<div class="edu-item-top"><div><h3>Approaching common presentations</h3>' +
-        '<p class="edu-muted" style="margin:4px 0 0">Educational outlines with a Kalbarri/rural lens. Sources checked ' + esc(formatDate(data.reviewed)) + '. Always confirm against the linked guideline and eTG before acting.</p></div></div>' +
-        '<details class="edu-kalbarri"><summary>' + esc(data.kalbarri.title) + "</summary>" + bulletList(data.kalbarri.points) +
-          '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(data.kalbarri.sources) + "</ul></div></details>" +
-        '<div class="edu-form-2"><input type="search" id="eduPresSearch" placeholder="Search presentations (e.g. chest pain, snake, croup)" value="' + esc(presSearch) + '" aria-label="Search presentations">' +
+        '<div><h3>Clinical library</h3>' +
+        '<p class="edu-muted" style="margin:4px 0 0">Teaching outlines with a Kalbarri/rural lens. Sources checked ' + esc(formatDate(data.reviewed)) + '. Confirm doses and thresholds against the linked source, eTG and WACHS policy before acting.</p></div>' +
+        '<div class="edu-seg" role="tablist" aria-label="Library type">' +
+          '<button type="button" role="tab" aria-selected="' + isPres + '" class="' + (isPres ? "active" : "") + '" data-action="lib-mode" data-mode="presentations">Presentations (' + data.items.length + ")</button>" +
+          '<button type="button" role="tab" aria-selected="' + !isPres + '" class="' + (!isPres ? "active" : "") + '" data-action="lib-mode" data-mode="procedures">Procedures (' + (procs ? procs.items.length : 0) + ")</button>" +
+        "</div>" +
+        (isPres
+          ? '<details class="edu-kalbarri"><summary>' + esc(data.kalbarri.title) + "</summary>" + bulletList(data.kalbarri.points) +
+            '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(data.kalbarri.sources) + "</ul></div></details>"
+          : (procs ? '<details class="edu-kalbarri"><summary>Before any procedure: consent, safety and local anaesthetic doses</summary>' + bulletList(procs.general) +
+            '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(procs.generalSources) + "</ul></div></details>" : "")) +
+        '<div class="edu-form-2"><input type="search" id="eduPresSearch" placeholder="' + (isPres ? "Search presentations (e.g. chest pain, snake, croup)" : "Search procedures (e.g. knee, suture, fish hook)") + '" value="' + esc(presSearch) + '" aria-label="Search library">' +
         '<select id="eduPresCategory" aria-label="Filter by category"><option value="all">All categories</option>' +
-          data.categories.map(function (c) { return '<option value="' + esc(c) + '"' + (presCategory === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
+          cats.map(function (c) { return '<option value="' + esc(c) + '"' + (currentCat === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
         "</select></div>" +
         '<div class="edu-pres-grid" id="eduPresList"></div>' +
       "</div>";
@@ -491,61 +518,131 @@
 
   function renderPresList() {
     const list = root.querySelector("#eduPresList");
-    const data = presData();
-    if (!list || !data) return;
+    if (!list) return;
     const q = presSearch.trim().toLowerCase();
-    const items = data.items.filter(function (it) {
-      if (presCategory !== "all" && it.category !== presCategory) return false;
+    const isPres = libMode === "presentations";
+    const source = isPres ? presData() : procData();
+    if (!source) { list.innerHTML = '<div class="edu-empty">Not available.</div>'; return; }
+    const cat = isPres ? presCategory : procCategory;
+    const items = source.items.filter(function (it) {
+      if (cat !== "all" && it.category !== cat) return false;
       if (!q) return true;
-      return (it.title + " " + it.category + " " + (it.tags || []).join(" ") + " " + it.overview).toLowerCase().indexOf(q) !== -1;
+      return (it.title + " " + it.category + " " + (it.tags || []).join(" ") + " " + (it.overview || it.summary || "")).toLowerCase().indexOf(q) !== -1;
     }).slice().sort(function (a, b) { return a.title.localeCompare(b.title); });
     list.innerHTML = items.length ? items.map(function (it) {
-      return '<button type="button" class="edu-pres-item" data-action="open-pres" data-id="' + esc(it.id) + '">' +
+      return '<button type="button" class="edu-pres-item" data-action="' + (isPres ? "open-pres" : "open-proc") + '" data-id="' + esc(it.id) + '">' +
         '<span class="edu-row-title">' + esc(it.title) + '</span><span class="edu-muted">' + esc(it.category) + "</span></button>";
-    }).join("") : '<div class="edu-empty">No presentations match.</div>';
+    }).join("") : '<div class="edu-empty">Nothing matches.</div>';
+  }
+
+  function procedureChips(ids) {
+    const procs = procData();
+    if (!procs || !ids || !ids.length) return "";
+    const chips = ids.map(function (id) {
+      const p = procs.items.find(function (x) { return x.id === id; });
+      return p ? '<button type="button" class="edu-chip" data-action="goto-proc" data-id="' + esc(p.id) + '">' + esc(p.title) + " →</button>" : "";
+    }).join("");
+    return chips ? '<div class="edu-chips"><span class="edu-muted">Related procedures:</span>' + chips + "</div>" : "";
+  }
+
+  function relatedPresentations(procId) {
+    const data = presData();
+    if (!data) return "";
+    const rel = data.items.filter(function (it) { return (it.procedures || []).indexOf(procId) !== -1; });
+    return rel.length ? '<div class="edu-chips"><span class="edu-muted">Used in:</span>' + rel.map(function (it) {
+      return '<button type="button" class="edu-chip" data-action="goto-pres" data-id="' + esc(it.id) + '">' + esc(it.title) + " →</button>";
+    }).join("") + "</div>" : "";
   }
 
   function renderPresDetail(host, data) {
     const it = data.items.find(function (x) { return x.id === presOpenId; });
     if (!it) { presOpenId = null; renderPresLibrary(); return; }
-    const sections = [
-      ["Approach / history", it.approach],
-      ["Examination", it.exam],
-      ["Investigations", it.investigations],
-      ["Management", it.management],
-      ["Red flags – don't miss", it.redFlags, "danger"],
-      ["Kalbarri / rural context", it.kalbarri, "local"]
-    ];
     host.innerHTML =
       '<div class="edu-card edu-pres-detail">' +
         '<div class="edu-item-top"><button class="edu-btn" type="button" data-action="close-pres">← All presentations</button>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="edu-btn" type="button" data-action="pres-to-note" data-id="' + esc(it.id) + '">Save to study notes</button>' +
         '<button class="edu-btn" type="button" data-action="print">Print</button></div></div>' +
-        '<div><span class="edu-pill">' + esc(it.category) + '</span><h3 style="margin-top:8px;font-size:18px">' + esc(it.title) + "</h3>" +
-        '<p style="margin:6px 0 0;line-height:1.5;font-size:14px">' + esc(it.overview) + "</p></div>" +
+        '<div><span class="edu-pill">' + esc(it.category) + '</span><h3 class="edu-detail-title">' + esc(it.title) + "</h3>" +
+        '<p class="edu-lead">' + esc(it.overview) + "</p></div>" +
+        procedureChips(it.procedures) +
         '<div class="edu-pres-sections">' +
-          sections.map(function (sec) {
-            return '<section class="edu-pres-section' + (sec[2] ? " " + sec[2] : "") + '"><h4>' + esc(sec[0]) + "</h4>" + bulletList(sec[1]) + "</section>";
-          }).join("") +
+          section("Pathophysiology", it.patho, "patho") +
+          section("Key facts, scores & doses", it.keyFacts, "facts") +
+          section("Approach / history", it.approach) +
+          section("Examination", it.exam) +
+          section("Investigations", it.investigations) +
+          section("Management", it.management) +
+          section("Red flags – don't miss", it.redFlags, "danger") +
+          section("Clinical pearls", it.pearls, "pearls") +
+          section("Kalbarri / rural context", it.kalbarri, "local") +
         "</div>" +
         '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(it.sources) + "</ul></div>" +
-        '<p class="edu-muted">Educational summary for a clinician in training, not a protocol. Check doses, thresholds and local WACHS policy, and seek senior/ETS advice for unwell patients.</p>' +
+        '<p class="edu-muted">Educational summary, not a protocol. Check doses, thresholds and local WACHS policy, and get senior/ETS advice for unwell patients.</p>' +
       "</div>";
     host.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
+  function renderProcDetail(host, procs) {
+    const p = procs.items.find(function (x) { return x.id === procOpenId; });
+    if (!p) { procOpenId = null; renderPresLibrary(); return; }
+    host.innerHTML =
+      '<div class="edu-card edu-pres-detail">' +
+        '<div class="edu-item-top"><button class="edu-btn" type="button" data-action="close-proc">← All procedures</button>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="edu-btn" type="button" data-action="proc-to-note" data-id="' + esc(p.id) + '">Save to study notes</button>' +
+        '<button class="edu-btn" type="button" data-action="log-proc" data-id="' + esc(p.id) + '">Log this procedure</button>' +
+        '<button class="edu-btn" type="button" data-action="print">Print</button></div></div>' +
+        '<div><span class="edu-pill">' + esc(p.category) + '</span><h3 class="edu-detail-title">' + esc(p.title) + "</h3>" +
+        '<p class="edu-lead">' + esc(p.summary) + "</p></div>" +
+        relatedPresentations(p.id) +
+        '<div class="edu-pres-sections">' +
+          section("Indications", p.indications) +
+          section("Contraindications / when to refer", p.contraindications, "danger") +
+          section("Equipment", p.equipment) +
+        "</div>" +
+        '<section class="edu-pres-section steps"><h4>Step by step</h4>' + bulletList(p.steps, true) + "</section>" +
+        '<div class="edu-pres-sections">' +
+          section("Aftercare & patient advice", p.aftercare, "local") +
+          section("Pitfalls", p.pitfalls, "pearls") +
+        "</div>" +
+        '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(p.sources) + "</ul></div>" +
+        '<p class="edu-muted">Learn and perform procedures under appropriate supervision and within your credentialing. Check doses against product information or eTG.</p>' +
+      "</div>";
+    host.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function listText(title, items, ordered) {
+    if (!items) return "";
+    if (!Array.isArray(items)) return title + ":\n" + items;
+    return title + ":\n" + items.map(function (t, i) { return (ordered ? (i + 1) + ". " : "- ") + t; }).join("\n");
+  }
+
   function presentationAsText(it) {
-    const block = function (title, items) { return title + ":\n" + (items || []).map(function (t) { return "- " + t; }).join("\n"); };
     return [
-      it.overview, "",
-      block("Approach / history", it.approach), "",
-      block("Examination", it.exam), "",
-      block("Investigations", it.investigations), "",
-      block("Management", it.management), "",
-      block("Red flags", it.redFlags), "",
-      block("Kalbarri / rural context", it.kalbarri), "",
-      block("Sources", (it.sources || []).map(function (s) { return s.title + " – " + s.url; }))
-    ].join("\n");
+      it.overview,
+      listText("Pathophysiology", it.patho),
+      listText("Key facts, scores & doses", it.keyFacts),
+      listText("Approach / history", it.approach),
+      listText("Examination", it.exam),
+      listText("Investigations", it.investigations),
+      listText("Management", it.management),
+      listText("Red flags", it.redFlags),
+      listText("Clinical pearls", it.pearls),
+      listText("Kalbarri / rural context", it.kalbarri),
+      listText("Sources", (it.sources || []).map(function (s) { return s.title + (s.url ? " – " + s.url : ""); }))
+    ].filter(Boolean).join("\n\n");
+  }
+
+  function procedureAsText(p) {
+    return [
+      p.summary,
+      listText("Indications", p.indications),
+      listText("Contraindications", p.contraindications),
+      listText("Equipment", p.equipment),
+      listText("Steps", p.steps, true),
+      listText("Aftercare", p.aftercare),
+      listText("Pitfalls", p.pitfalls),
+      listText("Sources", (p.sources || []).map(function (s) { return s.title + (s.url ? " – " + s.url : ""); }))
+    ].filter(Boolean).join("\n\n");
   }
 
   // ---------- actions ----------
@@ -646,6 +743,20 @@
       presOpenId = null; renderPresLibrary();
       const box = root.querySelector("#eduPresSearch"); if (box) box.focus();
     },
+    "open-proc": function (btn) { procOpenId = btn.getAttribute("data-id"); renderPresLibrary(); },
+    "close-proc": function () {
+      procOpenId = null; renderPresLibrary();
+      const box = root.querySelector("#eduPresSearch"); if (box) box.focus();
+    },
+    "lib-mode": function (btn) {
+      libMode = btn.getAttribute("data-mode") === "procedures" ? "procedures" : "presentations";
+      presSearch = "";
+      presOpenId = null;
+      procOpenId = null;
+      renderPresLibrary();
+    },
+    "goto-proc": function (btn) { libMode = "procedures"; procOpenId = btn.getAttribute("data-id"); renderPresLibrary(); },
+    "goto-pres": function (btn) { libMode = "presentations"; presOpenId = btn.getAttribute("data-id"); renderPresLibrary(); },
     "pres-to-note": function (btn) {
       const data = presData();
       const it = data && data.items.find(function (x) { return x.id === btn.getAttribute("data-id"); });
@@ -655,6 +766,26 @@
       save(); renderNotes();
       btn.textContent = "Saved to study notes ✓";
       btn.disabled = true;
+    },
+    "proc-to-note": function (btn) {
+      const procs = procData();
+      const p = procs && procs.items.find(function (x) { return x.id === btn.getAttribute("data-id"); });
+      if (!p) return;
+      const now = new Date().toISOString();
+      state.notes.push({ id: uid(), topic: p.title, tags: "procedure, " + p.category, body: procedureAsText(p), created: now, updated: now });
+      save(); renderNotes();
+      btn.textContent = "Saved to study notes ✓";
+      btn.disabled = true;
+    },
+    "log-proc": function (btn) {
+      const procs = procData();
+      const p = procs && procs.items.find(function (x) { return x.id === btn.getAttribute("data-id"); });
+      if (!p) return;
+      const skin = ["excision", "punch-biopsy", "shave-biopsy", "cryotherapy"].indexOf(p.id) !== -1;
+      actions.section({ getAttribute: function () { return "logbook"; } });
+      const cat = root.querySelector("#eduLogCategory"); if (cat) cat.value = skin ? "skin" : "procedure";
+      const sum = root.querySelector("#eduLogSummary");
+      if (sum) { sum.value = p.title + ": "; sum.focus(); }
     },
     "export-json": function () {
       download("vivid-medi-education-" + todayISO() + ".json", JSON.stringify(state, null, 2), "application/json");
@@ -681,7 +812,7 @@
   function onChange(event) {
     const el = event.target;
     if (el.id === "eduLogFilter") { logFilter = el.value; renderLogbook(); return; }
-    if (el.id === "eduPresCategory") { presCategory = el.value; renderPresList(); return; }
+    if (el.id === "eduPresCategory") { if (libMode === "procedures") procCategory = el.value; else presCategory = el.value; renderPresList(); return; }
     if (el.id === "eduImportFile") { importFile(el); return; }
     const field = el.getAttribute("data-field");
     if (!field) return;

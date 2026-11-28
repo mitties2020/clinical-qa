@@ -58,6 +58,20 @@ html[data-stealth="on"] #education-tab .edu-btn.primary{background:#e8e8e8;color
 #education-tab .edu-kalbarri{border:1px solid #35c9a066;border-radius:10px;padding:8px 12px;background:#35c9a00f}
 #education-tab .edu-kalbarri summary{cursor:pointer;font-weight:700;font-size:13px}
 #education-tab .edu-kalbarri .edu-bullets{margin-top:8px}
-@media print{#education-tab .edu-pres-detail .edu-btn{display:none}}
+#education-tab .edu-seg{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;max-width:440px}
+#education-tab .edu-seg button{min-height:36px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+#education-tab .edu-seg button.active{background:var(--panel);color:var(--text);box-shadow:0 0 0 1px var(--line)}
+#education-tab .edu-card h3.edu-detail-title{margin:8px 0 0;font-size:21px;line-height:1.2}
+#education-tab .edu-lead{margin:6px 0 0;line-height:1.55;font-size:14.5px}
+#education-tab .edu-para{margin:0;font-size:13.5px;line-height:1.55}
+#education-tab .edu-pres-section.patho{border-color:#8b9cff66;background:#8b9cff0f}
+#education-tab .edu-pres-section.facts{border-color:#27b9ea66;background:#27b9ea0f}
+#education-tab .edu-pres-section.pearls{border-color:#f5b84a66;background:#f5b84a0f}
+#education-tab .edu-pres-section.steps ol{padding-left:22px;gap:8px}
+#education-tab .edu-pres-section.steps li{padding-left:4px}
+#education-tab .edu-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#education-tab .edu-chip{border:1px solid var(--line);background:transparent;color:var(--accent);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+#education-tab .edu-chip:hover{border-color:var(--accent)}
+@media print{#education-tab .edu-pres-detail .edu-btn,#education-tab .edu-chip{display:none}}
 @media (max-width:700px){#education-tab .edu-form-2{grid-template-columns:1fr}#education-tab .edu-row{grid-template-columns:1fr}}
 @media print{#education-tab .edu-backup,#education-tab .edu-subnav,#education-tab .edu-form,#education-tab .edu-btn{display:none}}
