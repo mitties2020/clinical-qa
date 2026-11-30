@@ -104,6 +104,14 @@ html[data-stealth="on"] #education-tab .edu-dropzone{border-color:#c6c6c6}
 #education-tab .edu-video-note{color:var(--text);opacity:.85}
 #education-tab .edu-video figcaption a{color:var(--accent);font-weight:600;font-size:12.5px;text-decoration:none;margin-top:2px}
 #education-tab .edu-has-video{color:var(--accent);font-weight:700}
+#education-tab .edu-video-local{grid-column:1/-1;max-width:760px}
+#education-tab .edu-local-video{display:block;width:100%;aspect-ratio:950/588;border-radius:10px;background:#000}
+#education-tab .edu-speed{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px}
+#education-tab .edu-speed .edu-muted{margin-right:2px}
+#education-tab .edu-speed-btn{min-width:42px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+#education-tab .edu-speed-btn:hover{border-color:var(--accent)}
+#education-tab .edu-speed-btn.is-on{background:var(--accent);border-color:var(--accent);color:#fff}
+#education-tab .edu-speed-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media print{#education-tab .edu-lectures{display:none}}
 @media (max-width:700px){#education-tab .edu-form-2{grid-template-columns:1fr}#education-tab .edu-row{grid-template-columns:1fr}}
 @media print{#education-tab .edu-backup,#education-tab .edu-subnav,#education-tab .edu-form,#education-tab .edu-btn{display:none}}

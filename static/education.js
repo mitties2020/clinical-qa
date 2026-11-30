@@ -844,7 +844,41 @@
   function lectureList(kind, id) {
     const L = window.VIVID_LECTURES;
     const list = L && L[kind] && L[kind][id];
-    return Array.isArray(list) ? list.filter(function (v) { return v && YT_ID.test(v.id); }) : [];
+    return Array.isArray(list) ? list.filter(function (v) { return v && (YT_ID.test(v.id) || (v.src && MEDIA_NAME.test(v.src))); }) : [];
+  }
+  const MEDIA_NAME = /^[a-z0-9][a-z0-9-]{0,80}\.(mp4|jpg)$/;
+  const MEDIA_BASE = "/api/education/media/";
+  const VIDEO_RATES = [1, 1.5, 2, 2.5, 3];
+  const RATE_KEY = "vivid_video_rate";
+  function savedRate() {
+    try { const r = parseFloat(localStorage.getItem(RATE_KEY)); return VIDEO_RATES.indexOf(r) >= 0 ? r : 1; } catch (e) { return 1; }
+  }
+  function rateLabel(r) { return String(r).replace(".5", "½") + "×"; }
+  function localVideo(v) {
+    const rate = savedRate();
+    const poster = v.poster && MEDIA_NAME.test(v.poster) ? ' poster="' + MEDIA_BASE + esc(v.poster) + '"' : "";
+    return '<figure class="edu-video edu-video-local">' +
+      '<video class="edu-local-video" controls preload="metadata" playsinline controlslist="nodownload" data-rate="' + rate + '"' + poster + '>' +
+        '<source src="' + MEDIA_BASE + esc(v.src) + '" type="video/mp4">' +
+      "</video>" +
+      '<div class="edu-speed" role="group" aria-label="Playback speed"><span class="edu-muted">Speed</span>' +
+        VIDEO_RATES.map(function (r) {
+          return '<button type="button" class="edu-speed-btn' + (r === rate ? " is-on" : "") + '" data-action="video-speed" data-rate="' + r + '" aria-pressed="' + (r === rate) + '">' + rateLabel(r) + "</button>";
+        }).join("") +
+      "</div>" +
+      '<figcaption><strong>' + esc(v.title) + "</strong>" +
+        '<span class="edu-muted">' + esc(v.channel || "") + (v.duration ? " · " + esc(v.duration) : "") + "</span>" +
+        (v.note ? '<span class="edu-video-note">' + esc(v.note) + "</span>" : "") +
+      "</figcaption></figure>";
+  }
+  function applyRate(video) {
+    const r = parseFloat(video.getAttribute("data-rate")) || 1;
+    video.defaultPlaybackRate = r; video.playbackRate = r;
+  }
+  if (!window.__vividRateHook) {
+    window.__vividRateHook = true;
+    document.addEventListener("loadedmetadata", function (e) { if (e.target && e.target.classList && e.target.classList.contains("edu-local-video")) applyRate(e.target); }, true);
+    document.addEventListener("play", function (e) { if (e.target && e.target.classList && e.target.classList.contains("edu-local-video")) applyRate(e.target); }, true);
   }
   function lectureCount(kind, id) { return lectureList(kind, id).length; }
   function lectureSection(kind, id) {
@@ -852,6 +886,7 @@
     if (!list.length) return "";
     return '<section class="edu-lectures" aria-label="Lecture videos"><h4>Watch' + (list.length > 1 ? " · " + list.length + " lectures" : "") + "</h4>" +
       '<div class="edu-video-grid">' + list.map(function (v) {
+        if (v.src) return localVideo(v);
         return '<figure class="edu-video">' +
           '<button type="button" class="edu-video-frame" data-action="play-video" data-vid="' + esc(v.id) + '" data-title="' + esc(v.title) + '" aria-label="Play: ' + esc(v.title) + '">' +
             '<span class="edu-thumb" style="background-image:url(https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg)"></span>' +
@@ -1193,6 +1228,18 @@
     "delete-link": function (btn) {
       state.links = state.links.filter(function (l) { return l.id !== btn.getAttribute("data-id"); });
       save(); renderResources();
+    },
+    "video-speed": function (btn) {
+      const r = parseFloat(btn.getAttribute("data-rate"));
+      if (VIDEO_RATES.indexOf(r) < 0) return;
+      const fig = btn.closest(".edu-video-local");
+      const video = fig && fig.querySelector("video");
+      if (video) { video.setAttribute("data-rate", String(r)); applyRate(video); }
+      fig.querySelectorAll(".edu-speed-btn").forEach(function (b) {
+        const on = parseFloat(b.getAttribute("data-rate")) === r;
+        b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", String(on));
+      });
+      try { localStorage.setItem(RATE_KEY, String(r)); } catch (e) { /* storage unavailable */ }
     },
     "play-video": function (btn) {
       const vid = btn.getAttribute("data-vid");

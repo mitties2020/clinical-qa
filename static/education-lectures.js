@@ -2,10 +2,15 @@
  * Vivid Medi – Education: lecture videos embedded in presentations and procedures.
  * Every video id was checked live against YouTube oEmbed (exists + embedding allowed) on 2026-11-30.
  * Fields: id (YouTube video id), title, channel, note (why it's worth watching).
+ * Self-hosted entries use src/poster (files in media/education/, served only to signed-in users) and duration.
  */
 window.VIVID_LECTURES = {
   checked: "2026-11-30",
   presentations: {
+    "burns": [
+      { src: "burns-edge.mp4", poster: "burns-edge.jpg", title: "Burn Injury", channel: "EDGE Emergency Medicine", duration: "35:56",
+        note: "About 18 min at 2× or 12 min at 3×. Two cases, plus the primary survey, assessment, IV fluids, depth, dressings (Acticoat) and burns at risk. Note: the slides use 4 mL/kg Parkland and a >15% adult threshold; current ANZBA/EMSB teaching is 3 mL/kg and >20%." }
+    ],
     "chest-pain": [
       { id: "-i67erljNYI", title: "An Approach to Chest Pain", channel: "Strong Medicine (Stanford)", note: "Structured diagnostic approach centred on not missing ACS and the other life-threatening causes." }
     ],

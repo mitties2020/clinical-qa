@@ -56,6 +56,8 @@ sock = Sock(app)
 
 from education_certificates import bp as education_certificates_bp  # noqa: E402
 app.register_blueprint(education_certificates_bp)
+from education_media import bp as education_media_bp  # noqa: E402
+app.register_blueprint(education_media_bp)
 
 http = requests.Session()
 transcript_clients = set()
