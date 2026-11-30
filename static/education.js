@@ -2,7 +2,9 @@
  * Vivid Medi – Education tab (learning hub)
  * Renders into <div id="education-tab">. Self-contained: no server calls.
  * Data is stored in this browser only (localStorage key below); use Export to back up.
- * Certificate files are stored in this browser's IndexedDB (CERT_DB below); metadata stays in localStorage.
+ * Certificates: when the server has persistent storage (/api/education/certificates reports enabled),
+ * they are saved to the account and available on any logged-in device. Otherwise files are stored in
+ * this browser's IndexedDB (CERT_DB below) with metadata in localStorage.
  * The case logbook is for DE-IDENTIFIED learning records only.
  */
 (function () {
@@ -125,6 +127,10 @@
   let procOpenId = null;
   let procCategory = "all";
   let pendingCertFiles = [];
+  let certMode = "checking"; // "checking" | "server" | "local"
+  let serverCerts = [];
+  let certBusy = false;
+  const CERT_API = "/api/education/certificates";
 
   function presData() {
     const d = window.VIVID_PRESENTATIONS;
@@ -235,7 +241,7 @@
       '<div class="edu-intro">' +
         '<div><div class="section-title" style="margin:0">Education</div>' +
         "<p>Your learning hub for the PFP and ACRRM Fellowship: track requirements, log de-identified cases, plan courses and keep study notes. " +
-        'Everything is stored in this browser only. <span id="eduSaveStatus"></span></p></div>' +
+        'Tracker, logbook and notes are stored in this browser. <span id="eduSaveStatus"></span></p></div>' +
         '<div class="edu-backup">' +
           '<button class="edu-btn" type="button" data-action="export-json">Export backup</button>' +
           '<button class="edu-btn" type="button" data-action="import-json">Import backup</button>' +
@@ -490,9 +496,10 @@
             '<button class="edu-btn primary" type="button" data-action="save-cert">Save certificate</button>' +
             '<div class="edu-muted" id="eduCertMsg" role="status"></div>' +
           "</div>" +
-          '<p class="edu-muted">Files are saved in this browser on this device. Use <strong>Export backup</strong> to keep a copy or move them to another device.</p>' +
+          '<p class="edu-muted" id="eduCertStorageNote"></p>' +
         "</div>" +
-        '<div class="edu-card"><h3>Saved certificates (' + state.certificates.length + ")</h3>" +
+        '<div class="edu-card"><h3>Saved certificates (' + certItems().length + ")</h3>" +
+          '<div id="eduCertMigrate"></div>' +
           '<div id="eduCertList"></div>' +
         "</div>" +
       "</div>";
@@ -511,10 +518,34 @@
       : "";
   }
 
+  function certItems() { return certMode === "server" ? serverCerts : state.certificates; }
+
+  function renderCertStorageNote() {
+    const note = root.querySelector("#eduCertStorageNote");
+    if (note) {
+      note.innerHTML = certMode === "server"
+        ? "☁ Saved to your Vivid Medi account: available on any device you log in from."
+        : certMode === "checking"
+          ? "Checking storage…"
+          : "Files are saved in this browser on this device. Use <strong>Export backup</strong> to keep a copy or move them to another device.";
+    }
+    const mig = root.querySelector("#eduCertMigrate");
+    if (mig) {
+      const local = state.certificates.length;
+      mig.innerHTML = certMode === "server" && local
+        ? '<div class="edu-migrate"><div><strong>' + local + " certificate" + (local === 1 ? " is" : "s are") + " saved only on this device.</strong>" +
+          '<div class="edu-muted">Move ' + (local === 1 ? "it" : "them") + " to your account so you can see " + (local === 1 ? "it" : "them") + " everywhere.</div></div>" +
+          '<button class="edu-btn primary small" type="button" data-action="cert-migrate">Move to my account</button></div>'
+        : "";
+    }
+  }
+
   function renderCertList() {
+    renderCertStorageNote();
     const el = root.querySelector("#eduCertList");
     if (!el) return;
-    const items = state.certificates.slice().sort(function (a, b) {
+    if (certMode === "checking") { el.innerHTML = '<div class="edu-empty">Loading…</div>'; return; }
+    const items = certItems().slice().sort(function (a, b) {
       return String(b.date || b.created || "").localeCompare(String(a.date || a.created || ""));
     });
     el.innerHTML = items.length ? items.map(function (c) {
@@ -538,7 +569,63 @@
       "</div>";
     }).join("") : '<div class="edu-empty">No certificates saved yet.</div>';
     const title = root.querySelector("#edu-certificates .edu-card:nth-child(2) h3");
-    if (title) title.textContent = "Saved certificates (" + state.certificates.length + ")";
+    if (title) title.textContent = "Saved certificates (" + certItems().length + ")";
+  }
+
+  // ---------- certificate server API ----------
+  function certApi(method, url, body) {
+    const opts = { method: method, credentials: "same-origin", headers: { "X-Vivid-Edu": "1", "Accept": "application/json" } };
+    if (body !== undefined) { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
+    return fetch(url, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok || data.ok === false) {
+          const err = new Error(res.status === 401 ? "Your login has expired. Log in again and retry." : (data.error || "Request failed (" + res.status + ")"));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function certUpload(certId, file, onProgress) {
+    return new Promise(function (resolve, reject) {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", CERT_API + "/" + encodeURIComponent(certId) + "/files");
+      xhr.setRequestHeader("X-Vivid-Edu", "1");
+      xhr.withCredentials = true;
+      xhr.upload.onprogress = function (e) { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+      xhr.onload = function () {
+        let data = {};
+        try { data = JSON.parse(xhr.responseText); } catch (e) { /* ignore */ }
+        if (xhr.status >= 200 && xhr.status < 300 && data.file) resolve(data.file);
+        else reject(new Error(xhr.status === 401 ? "Your login has expired. Log in again and retry."
+          : xhr.status === 413 ? file.name + " is too large." : (data.error || "Upload failed (" + xhr.status + ")")));
+      };
+      xhr.onerror = function () { reject(new Error("Upload failed: check your connection.")); };
+      const form = new FormData();
+      form.append("file", file, file.name);
+      xhr.send(form);
+    });
+  }
+  function certFileUrl(certId, fileId, asDownload) {
+    return CERT_API + "/" + encodeURIComponent(certId) + "/files/" + encodeURIComponent(fileId) + (asDownload ? "?download=1" : "");
+  }
+  function refreshServerCerts() {
+    return certApi("GET", CERT_API).then(function (data) {
+      if (data.enabled) { certMode = "server"; serverCerts = Array.isArray(data.certificates) ? data.certificates : []; }
+      else certMode = "local";
+    }).catch(function () { certMode = "local"; }).then(function () { renderCertList(); });
+  }
+  // Uploads files one at a time (keeps each request under the server limit) with a progress message.
+  function uploadAll(certId, files, label) {
+    const metas = [];
+    return files.reduce(function (p, file, i) {
+      return p.then(function () {
+        return certUpload(certId, file, function (frac) {
+          certMessage((label || "Uploading") + " " + (i + 1) + " of " + files.length + " (" + Math.round(frac * 100) + "%)…");
+        }).then(function (meta) { metas.push(meta); });
+      });
+    }, Promise.resolve()).then(function () { return metas; });
   }
 
   function certMessage(text) {
@@ -570,7 +657,7 @@
   }
 
   function findCertFile(btn) {
-    const c = state.certificates.find(function (x) { return x.id === btn.getAttribute("data-id"); });
+    const c = certItems().find(function (x) { return x.id === btn.getAttribute("data-id"); });
     const f = c && (c.files || []).find(function (x) { return x.id === btn.getAttribute("data-file"); });
     return { cert: c, file: f };
   }
@@ -917,8 +1004,27 @@
       const name = value("eduCertName");
       if (!name) return alertInline("eduCertName", "Type the name of the course.");
       if (!pendingCertFiles.length) { certMessage("Add at least one file (drag & drop or browse)."); return; }
+      if (certBusy || certMode === "checking") return;
       btn.disabled = true; btn.textContent = "Saving…";
       const files = pendingCertFiles.slice();
+      if (certMode === "server") {
+        certBusy = true;
+        let created = null;
+        certApi("POST", CERT_API, { name: name, date: value("eduCertDate"), provider: value("eduCertProvider") })
+          .then(function (data) { created = data.certificate; return uploadAll(created.id, files); })
+          .then(function () {
+            pendingCertFiles = [];
+            return refreshServerCerts().then(function () { renderCertificates(); certMessage("Saved “" + name + "” to your account ✓"); });
+          })
+          .catch(function (e) {
+            btn.disabled = false; btn.textContent = "Save certificate";
+            // Keep the files that did not make it so they can be retried.
+            refreshServerCerts();
+            certMessage(e.message + (created ? " The certificate was created; add the missing files with “+ Add files”." : ""));
+          })
+          .then(function () { certBusy = false; });
+        return;
+      }
       storeFiles(files).then(function (metas) {
         state.certificates.push({
           id: uid(), name: name, date: value("eduCertDate"), provider: value("eduCertProvider"),
@@ -938,6 +1044,7 @@
     "cert-open": function (btn) {
       const found = findCertFile(btn);
       if (!found.file) return;
+      if (certMode === "server") { window.open(certFileUrl(found.cert.id, found.file.id, false), "_blank", "noopener"); return; }
       const win = window.open("", "_blank"); // open synchronously so popup blockers allow it
       certGetFile(found.file.id).then(function (blob) {
         if (!blob) { if (win) win.close(); window.alert("File not found in this browser. Import your backup to restore it."); return; }
@@ -950,6 +1057,13 @@
     "cert-download": function (btn) {
       const found = findCertFile(btn);
       if (!found.file) return;
+      if (certMode === "server") {
+        const link = document.createElement("a");
+        link.href = certFileUrl(found.cert.id, found.file.id, true);
+        link.download = found.file.name;
+        document.body.appendChild(link); link.click(); link.remove();
+        return;
+      }
       certGetFile(found.file.id).then(function (blob) {
         if (!blob) { window.alert("File not found in this browser. Import your backup to restore it."); return; }
         const a = document.createElement("a");
@@ -962,16 +1076,58 @@
     "cert-delete-file": function (btn) {
       const found = findCertFile(btn);
       if (!found.file || !window.confirm("Delete " + found.file.name + "?")) return;
+      if (certMode === "server") {
+        certApi("DELETE", certFileUrl(found.cert.id, found.file.id, false))
+          .then(refreshServerCerts).catch(function (e) { window.alert(e.message); });
+        return;
+      }
       found.cert.files = found.cert.files.filter(function (f) { return f.id !== found.file.id; });
       save(); renderCertList();
       certDeleteFiles([found.file.id]).catch(function () {});
     },
     "delete-cert": function (btn) {
-      const c = state.certificates.find(function (x) { return x.id === btn.getAttribute("data-id"); });
+      const c = certItems().find(function (x) { return x.id === btn.getAttribute("data-id"); });
       if (!c || !window.confirm("Delete the certificate “" + c.name + "” and its files?")) return;
+      if (certMode === "server") {
+        certApi("DELETE", CERT_API + "/" + encodeURIComponent(c.id))
+          .then(refreshServerCerts).catch(function (e) { window.alert(e.message); });
+        return;
+      }
       state.certificates = state.certificates.filter(function (x) { return x !== c; });
       save(); renderCertList();
       certDeleteFiles((c.files || []).map(function (f) { return f.id; })).catch(function () {});
+    },
+    "cert-migrate": function (btn) {
+      if (certMode !== "server" || certBusy || !state.certificates.length) return;
+      certBusy = true;
+      btn.disabled = true; btn.textContent = "Moving…";
+      const local = state.certificates.slice();
+      local.reduce(function (p, c, idx) {
+        return p.then(function () {
+          return Promise.all((c.files || []).map(function (f) {
+            return certGetFile(f.id).then(function (blob) {
+              return blob ? new File([blob], f.name, { type: f.type || blob.type || "" }) : null;
+            });
+          })).then(function (files) {
+            files = files.filter(Boolean);
+            return certApi("POST", CERT_API, { name: c.name, date: c.date || "", provider: c.provider || "" })
+              .then(function (data) { return uploadAll(data.certificate.id, files, "Moving “" + c.name + "” (" + (idx + 1) + "/" + local.length + "): file"); })
+              .then(function () {
+                // Only remove the local copy once the server has everything.
+                state.certificates = state.certificates.filter(function (x) { return x.id !== c.id; });
+                save();
+                return certDeleteFiles((c.files || []).map(function (f) { return f.id; })).catch(function () {});
+              });
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        certMessage("Moved to your account ✓");
+      }).catch(function (e) {
+        certMessage(e.message + " Anything not moved is still saved on this device.");
+      }).then(function () {
+        certBusy = false;
+        return refreshServerCerts();
+      });
     },
     "save-note": function () {
       const topic = value("eduNoteTopic"), tags = value("eduNoteTags"), body = value("eduNoteBody");
@@ -1112,6 +1268,25 @@
       if (field === "req-status") { renderOverview(); renderTraining(); }
       return;
     }
+    if (field === "cert-name" && certMode === "server") {
+      const cert = serverCerts.find(function (c) { return c.id === id; });
+      if (!cert) return;
+      if (!el.value.trim()) { el.value = cert.name; return; }
+      certApi("PATCH", CERT_API + "/" + encodeURIComponent(id), { name: el.value.trim() })
+        .then(function (data) { cert.name = data.certificate.name; })
+        .catch(function (e) { el.value = cert.name; window.alert(e.message); });
+      return;
+    }
+    if (field === "cert-add-files" && certMode === "server") {
+      const files = Array.prototype.slice.call(el.files || []).filter(function (f) { return f.size <= CERT_MAX_BYTES; });
+      el.value = "";
+      if (!files.length || certBusy) return;
+      certBusy = true;
+      uploadAll(id, files).then(function () { certMessage("Files added ✓"); })
+        .catch(function (e) { certMessage(e.message); })
+        .then(function () { certBusy = false; return refreshServerCerts(); });
+      return;
+    }
     if (field === "cert-name") {
       const cert = state.certificates.find(function (c) { return c.id === id; });
       if (cert && el.value.trim()) { cert.name = el.value.trim(); save(); }
@@ -1189,6 +1364,7 @@
     state = load();
     renderShell();
     renderAll();
+    refreshServerCerts();
     root.addEventListener("click", onClick);
     root.addEventListener("change", onChange);
     root.addEventListener("input", onInput);

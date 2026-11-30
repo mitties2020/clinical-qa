@@ -88,6 +88,7 @@ html[data-stealth="on"] #education-tab .edu-btn.primary{background:#e8e8e8;color
 #education-tab .edu-cert-title:hover,#education-tab .edu-cert-title:focus{border-color:var(--line);background:#0000001c}
 #education-tab .edu-add-files{display:inline-flex;align-items:center;justify-self:start;position:relative}
 html[data-stealth="on"] #education-tab .edu-dropzone{border-color:#c6c6c6}
+#education-tab .edu-migrate{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #f5b84a66;background:#f5b84a12;border-radius:10px;padding:10px 12px;font-size:13px}
 @media (max-width:700px){#education-tab .edu-file{grid-template-columns:minmax(0,1fr) auto}#education-tab .edu-file-actions{grid-column:1/-1}}
 @media (max-width:700px){#education-tab .edu-form-2{grid-template-columns:1fr}#education-tab .edu-row{grid-template-columns:1fr}}
 @media print{#education-tab .edu-backup,#education-tab .edu-subnav,#education-tab .edu-form,#education-tab .edu-btn{display:none}}

@@ -54,6 +54,9 @@ app.secret_key = os.getenv("FLASK_SECRET_KEY") or os.getenv("SECRET_KEY") or "de
 app.config["MAX_CONTENT_LENGTH"] = MAX_AUDIO_UPLOAD_BYTES
 sock = Sock(app)
 
+from education_certificates import bp as education_certificates_bp  # noqa: E402
+app.register_blueprint(education_certificates_bp)
+
 http = requests.Session()
 transcript_clients = set()
 transcript_clients_lock = threading.Lock()
