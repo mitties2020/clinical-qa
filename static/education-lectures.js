@@ -8,6 +8,59 @@
 window.VIVID_LECTURES = {
   checked: "2026-12-01",
   presentations: {
+    // ---- General practice (Australian GP education; all checked via oEmbed 2026-12-01) ----
+    "gp-chronic-care": [
+      { id: "d8wTRngrzm0", title: "Billing strategies for the new MBS changes (2025)", channel: "HealthCert (Dr Simone Gonzo)", note: "How to use the new chronic condition and women's health item numbers in real consults." }
+    ],
+    "cvd-risk": [
+      { id: "u3TSACaEXZc", title: "Mastering CVD risk assessment: essentials for general practice", channel: "North Western Melbourne PHN", note: "GP-focused walk-through of the 2023 guideline and how to run it with your practice team." },
+      { id: "yocmmvCp-rc", title: "Prediction in practice: applying the new Aus CVD Risk Calculator", channel: "Heart Foundation", note: "Guideline authors on using the calculator and reclassifying factors." },
+      { id: "xF4V0RoYGuk", title: "Australian CVD guidelines update", channel: "GP Academy", note: "Short exam-focused summary of the 2023 changes." }
+    ],
+    "heart-failure-gp": [
+      { id: "VUXCk6cQinM", title: "Diagnosis and management of heart failure for GPs", channel: "Heart Foundation (RACGP GP20)", note: "Diagnosis, the foundation drugs and titration in general practice." }
+    ],
+    "depression-anxiety": [
+      { id: "mJKb3HFbLhk", title: "Identifying and treating anxiety in general practice", channel: "North Western Melbourne PHN", note: "When to use therapy, when to add medication, and practical GP tools." },
+      { id: "TtW5lrV4aqk", title: "Making informed decisions about antidepressants", channel: "Health Care Consumers ACT (GP Dr Caroline West)", note: "Patient-level talk on starting and stopping antidepressants; useful for how to explain it." }
+    ],
+    "contraception": [
+      { id: "GfiogCDY9a0", title: "Contraception: an update for GP supervisors", channel: "GP Supervision Australia", note: "Practical update on methods, eligibility and resources for teaching registrars." },
+      { id: "J2noN2kN1O8", title: "Contraceptive implant insertion and removal (in under a minute)", channel: "GP Lyf Hacks (Dr David Lam)", note: "Quick technique refresher from an Australian GP." }
+    ],
+    "menopause": [
+      { id: "g275utssMGo", title: "Starting, stopping and duration of menopause hormone therapy", channel: "North Western Melbourne PHN", note: "GP webinar on MHT decisions and common misunderstandings." },
+      { id: "bUu-NipBLB8", title: "Menopause and musculoskeletal health", channel: "Musculoskeletal Health Australia (with Jean Hailes)", note: "Joint pain, bone health and exercise in menopause." }
+    ],
+    "antenatal-care": [
+      { id: "m2EtvOKItuo", title: "Routine antenatal care – GP shared care", channel: "Hunter New England & Central Coast PHN", note: "The GP's role from the first visit through shared care." },
+      { id: "wpoS2zxVNC0", title: "Shared maternity care: endocrine and haematological conditions in pregnancy", channel: "North Western Melbourne PHN", note: "GDM, thyroid, anaemia and more in GP shared care." },
+      { id: "JL-l-7tIthU", title: "Thyroid disease in pregnancy", channel: "Mater (sMater, Dr Jo Laurie)", note: "Practical advice for GPs in shared maternity care." }
+    ],
+    "child-health": [
+      { id: "oA0kStDM8xY", title: "WA immunisation schedule and updates", channel: "WA Primary Health Alliance", note: "The WA-specific schedule and recent changes: directly relevant to your practice." }
+    ],
+    "ckd": [
+      { id: "lKhBUJqgs_8", title: "Early detection and management of CKD – Part 1", channel: "Improvement Foundation (Dr Chris Bollen, Kidney Health Australia)", note: "Australian GP-led overview of finding and managing CKD early (31 min)." }
+    ],
+    "osteoporosis": [
+      { id: "-yry_sCO5uY", title: "Australian osteoporosis guidelines update (2024)", channel: "GP Academy (Dr Sol Adibson)", note: "What changed in the 2024 RACGP/Healthy Bones Australia guideline." }
+    ],
+    "sti": [
+      { id: "dmarup1_lds", title: "Syphilis overview: risk, testing, treatment and support", channel: "RACGP", note: "Rising syphilis rates, who to test and how to treat (NSW data, national guidance)." }
+    ],
+    "dementia": [
+      { id: "b6rj42Ou45U", title: "Dementia demystified: a model for the practice team", channel: "GP Supervision Australia", note: "An easy framework to understand and diagnose dementia in general practice." }
+    ],
+    "thyroid": [
+      { id: "JL-l-7tIthU", title: "Thyroid disease in pregnancy", channel: "Mater (sMater, Dr Jo Laurie)", note: "Levothyroxine adjustment, targets and referral in pregnancy." }
+    ],
+    "rural-gp": [
+      { id: "rpCltFfbYFE", title: "A day in the life of a rural GP (Mallacoota, RVTS)", channel: "Dr Mubashar Sherazi", note: "A remote GP training through RVTS shows what a rural day looks like." },
+      { id: "Dd3dLGMrmQU", title: "ACRRM member story – Dr Rebecca Devitt (Mudgee)", channel: "ACRRM", note: "A rural generalist on building a broad rural practice." },
+      { id: "kUTZMf0T_U4", title: "Rural generalist training in South Australia", channel: "ACRRM", note: "Registrars and supervisors in small SA towns on ACRRM training." },
+      { id: "NXrtN1uH-us", title: "Why be a rural GP? (RACGP rural pathway, Mildura)", channel: "MCCC GP Training (Dr Laura Nield)", note: "A registrar's view of rural training." }
+    ],
     "burns": [
       { src: "burns-edge.mp4", poster: "burns-edge.jpg", title: "Burn Injury", channel: "EDGE Emergency Medicine", duration: "35:56",
         note: "About 18 min at 2× or 12 min at 3×. Two cases, plus the primary survey, assessment, IV fluids, depth, dressings (Acticoat) and burns at risk. Note: the slides use 4 mL/kg Parkland and a >15% adult threshold; current ANZBA/EMSB teaching is 3 mL/kg and >20%." }

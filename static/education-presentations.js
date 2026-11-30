@@ -30,11 +30,596 @@ window.VIVID_PRESENTATIONS = {
   },
 
   categories: [
-    "Cardiorespiratory", "Acute & emergency", "Paediatrics", "Environmental, bites & injury",
+    "General practice", "Cardiorespiratory", "Acute & emergency", "Paediatrics", "Environmental, bites & injury",
     "Women's health", "Mental health", "Infection", "Skin", "Eye & ENT", "Musculoskeletal", "Chronic disease"
   ],
 
   items: [
+    // ===================== General practice (clinic) =====================
+    {
+      id: "gp-chronic-care",
+      title: "Chronic condition plans, health assessments and Medicare",
+      category: "General practice",
+      tags: ["GPCCMP", "965", "967", "MyMedicare", "715", "75+ health assessment", "allied health", "DMMR", "billing"],
+      overview: "The structured chronic care work that underpins Australian general practice: a GP chronic condition management plan (GPCCMP), regular reviews, allied health referrals and targeted health assessments.",
+      keyFacts: [
+        "From 1 July 2025 the GPMP (721) and TCA (723) were replaced by one GP chronic condition management plan: prepare with item 965 (video 92029) and review with item 967 (video 92030), up to every 3 months if clinically relevant.",
+        "Patients registered in MyMedicare must have the plan done at their registered practice; patients not registered can get it from their usual GP.",
+        "Plans made before 1 July 2025 keep working (and their allied health referrals stay valid) until 30 June 2027; from 1 July 2027 a GPCCMP is required for allied health and DMMR access.",
+        "A plan gives up to 5 Medicare-rebated individual allied health services per calendar year (physio, podiatry, dietitian, diabetes educator, psychologist and others).",
+        "Health assessments: 715 for Aboriginal and Torres Strait Islander people (any age, yearly); 75+ assessment (701–707 by length) yearly; 45–49 assessment for people at risk of chronic disease.",
+        "Domiciliary medication management review (DMMR, item 900) by a pharmacist suits patients on many medicines, after hospital discharge or with falls or confusion."
+      ],
+      approach: [
+        "Who qualifies: a chronic or terminal condition present (or likely) for 6 months or more, e.g. diabetes, CKD, asthma/COPD, heart disease, arthritis, chronic pain, mental illness.",
+        "Agree goals with the patient in their words, list the actions (patient, GP, practice nurse, allied health) and set the review date before they leave.",
+        "Use the practice nurse for data collection (weight, BP, foot check, ACR, immunisations) to make the GP time count."
+      ],
+      management: [
+        "Set up recalls: 3-monthly reviews for unstable conditions, at least yearly for stable ones; a cycle-of-care checklist for diabetes.",
+        "Write allied health referrals as the plan requires (referral letter with relevant history and the plan goals).",
+        "Combine with a 715 or 75+ assessment where eligible; immunisations, cancer screening and falls risk fit naturally into the same visit.",
+        "Document consent and that the patient received a copy of the plan."
+      ],
+      redFlags: [
+        "Don't let the plan replace clinical review: deterioration (falling eGFR, rising HbA1c, new symptoms) needs action, not just the next scheduled review.",
+        "Medicare compliance: claim only what you have done and documented; check item descriptors when in doubt."
+      ],
+      pearls: [
+        "Billing well is part of good care: an unplanned 30-minute consult for a complex patient often fits better as a plan review plus a standard item for the acute problem (if genuinely separate).",
+        "A one-page plan the patient actually reads beats a templated 8-page document."
+      ],
+      kalbarri: [
+        "Allied health is thin locally: use telehealth allied health, visiting WACHS Midwest services and Geraldton providers; PATS can help with travel for specialist visits.",
+        "Chronic care plans are how you keep remote patients engaged between Geraldton or Perth specialist reviews."
+      ],
+      procedures: [],
+      sources: [
+        { title: "Services Australia – GP chronic condition management plans (MBSM12)", url: "https://hpe.servicesaustralia.gov.au/html/mbs/mbsm12.htm" },
+        { title: "RACGP – 1 July 2025 MBS updates", url: "https://www.racgp.org.au/running-a-practice/practice-resources/medicare/medicare-benefits-schedule/1-july-2025-mbs-updates" },
+        { title: "MBS Online", url: "https://www.mbsonline.gov.au/" }
+      ]
+    },
+
+    {
+      id: "cvd-risk",
+      title: "Cardiovascular risk assessment and lipids",
+      category: "General practice",
+      tags: ["Aus CVD Risk Calculator", "Heart Health Check", "statin", "lipids", "absolute risk", "Lp(a)"],
+      overview: "Treat absolute cardiovascular risk, not single numbers. The 2023 Australian guideline and its calculator (based on PREDICT) replaced the old Framingham chart.",
+      keyFacts: [
+        "Assess CVD risk in people aged 45–79 without known CVD (from 30 for Aboriginal and Torres Strait Islander people; from 35 for people with diabetes).",
+        "5-year risk categories: high ≥10%, intermediate 5 to <10%, low <5%.",
+        "Already high risk without calculation: known CVD, diabetes with microalbuminuria or eGFR <45, moderate–severe CKD, familial hypercholesterolaemia, very high BP (≥160/100) or total cholesterol >7.5.",
+        "Reclassifying factors can move people up a category: family history of premature CVD, coronary artery calcium score, severe mental illness, South Asian/Middle Eastern/Māori/Pacific background, eGFR or ACR abnormalities.",
+        "High risk: lifestyle plus BP-lowering and lipid-lowering treatment unless contraindicated. Intermediate: consider treatment, guided by preferences and reclassifying factors. Low: lifestyle.",
+        "Statins lower events by about 20–25% per 1 mmol/L fall in LDL; ezetimibe is the usual add-on."
+      ],
+      approach: [
+        "Smoking, diabetes, BP, lipids, eGFR/ACR, family history, ethnicity, weight, activity, alcohol.",
+        "Explain risk in plain numbers (e.g. 12 out of 100 people like you would have a heart attack or stroke in 5 years)."
+      ],
+      investigations: [
+        "Fasting not required for lipids; HbA1c, eGFR, urine ACR; consider coronary artery calcium score (not Medicare-rebated) when it would change the decision in intermediate risk.",
+        "Lipoprotein(a) once in a lifetime is increasingly recommended, especially with premature CVD in the family."
+      ],
+      management: [
+        "Lifestyle: stop smoking, Mediterranean-style diet, 150–300 min/week activity, alcohol limits.",
+        "Statin: start at moderate–high intensity, recheck lipids and LFTs at 6–8 weeks; muscle symptoms often settle with a different statin or alternate-day dosing.",
+        "Treat BP to target (usually <130/80 when tolerated in high risk).",
+        "Repeat risk assessment every 2 years for low risk, yearly for intermediate."
+      ],
+      redFlags: [
+        "LDL ≥5 mmol/L or tendon xanthomata: think familial hypercholesterolaemia and screen relatives.",
+        "Triglycerides >10 mmol/L: pancreatitis risk; look for secondary causes."
+      ],
+      pearls: [
+        "The calculator underestimates risk in Aboriginal and Torres Strait Islander people unless you apply the guideline's adjustment.",
+        "Book a dedicated longer consult (or combine with a health assessment) so the risk talk isn't rushed."
+      ],
+      kalbarri: [
+        "Point-of-care lipids and HbA1c (if available) let you complete the assessment in one visit for patients who travel far."
+      ],
+      procedures: [],
+      sources: [
+        { title: "Australian Guideline and Calculator for Assessing and Managing CVD Risk (2023)", url: "https://www.cvdcheck.org.au/" },
+        { title: "Heart Foundation – health professionals", url: "https://www.heartfoundation.org.au/" }
+      ]
+    },
+
+    {
+      id: "heart-failure-gp",
+      title: "Heart failure in general practice",
+      category: "General practice",
+      tags: ["HFrEF", "HFpEF", "BNP", "echo", "SGLT2 inhibitor", "four pillars"],
+      overview: "Suspect it in breathless, fatigued or oedematous older patients; confirm with BNP and echo; for reduced ejection fraction start the four foundation drugs early.",
+      keyFacts: [
+        "Types: HFrEF (LVEF ≤40%), HFmrEF (41–49%), HFpEF (≥50%).",
+        "HFrEF 'four pillars': ACE inhibitor/ARB or sacubitril-valsartan, a heart-failure beta-blocker (bisoprolol, carvedilol, metoprolol succinate, nebivolol), mineralocorticoid antagonist (spironolactone/eplerenone) and an SGLT2 inhibitor (dapagliflozin/empagliflozin).",
+        "SGLT2 inhibitors also help HFpEF; loop diuretics are for congestion only, at the lowest effective dose.",
+        "A normal BNP/NT-proBNP makes heart failure unlikely in an untreated breathless patient."
+      ],
+      approach: [
+        "Breathlessness, orthopnoea, PND, ankle swelling, weight gain, exercise tolerance; cause: ischaemia, hypertension, AF, valve disease, alcohol, thyroid."
+      ],
+      exam: ["JVP, crackles, oedema, displaced apex, murmurs, AF, weight and BP (lying/standing)."],
+      investigations: ["ECG, BNP/NT-proBNP, FBC, UEC, LFT, TSH, iron studies, HbA1c, lipids, chest X-ray, echo."],
+      management: [
+        "Start or uptitrate one drug every 2 weeks as BP, potassium and renal function allow; check UEC 1–2 weeks after each RAAS or MRA change.",
+        "Daily weights with a diuretic action plan; fluid advice individualised; influenza, COVID and pneumococcal vaccines.",
+        "Iron deficiency (ferritin <100, or 100–299 with TSAT <20%) in HFrEF: IV iron improves symptoms.",
+        "Refer to a heart failure service or cardiac rehab; AF anticoagulation where indicated."
+      ],
+      redFlags: [
+        "Rest breathlessness, hypotension, rising creatinine with congestion, syncope, new arrhythmia: same-day review or ED.",
+        "Avoid NSAIDs, non-dihydropyridine CCBs (in HFrEF), glitazones."
+      ],
+      pearls: [
+        "Creatinine may rise up to 30% after starting ACEi/ARB/ARNI or SGLT2i; that alone isn't a reason to stop.",
+        "Dapagliflozin and empagliflozin are PBS-listed for HFrEF regardless of diabetes."
+      ],
+      kalbarri: [
+        "Echo is in Geraldton: request early; telehealth cardiology and the WACHS heart failure nurse can share titration."
+      ],
+      procedures: [],
+      sources: [
+        { title: "NHFA/CSANZ – Australian heart failure guidelines (2018)", url: "https://doi.org/10.1016/j.hlc.2018.06.1042" },
+        { title: "Heart Foundation", url: "https://www.heartfoundation.org.au/" }
+      ]
+    },
+
+    {
+      id: "depression-anxiety",
+      title: "Depression and anxiety in general practice",
+      category: "General practice",
+      tags: ["mental health treatment plan", "2700", "2715", "Better Access", "K10", "PHQ-9", "GAD-7", "SSRI", "safety plan"],
+      overview: "The commonest mental health work in general practice: assess properly, ask about suicide, match care to severity, and use Medicare-supported psychology.",
+      keyFacts: [
+        "GP mental health treatment plan: items 2700/2701 (without mental health skills training), 2715/2717 (with training), by length. Review with 2712.",
+        "Better Access gives up to 10 Medicare-rebated individual psychological sessions per calendar year (referral in blocks, with a GP review after the first block).",
+        "Screening tools: K10, PHQ-9 (depression), GAD-7 (anxiety), EPDS (perinatal).",
+        "Mild depression: psychological therapy (including digital CBT) first; moderate–severe: therapy plus an antidepressant.",
+        "First-line antidepressants: SSRIs (e.g. sertraline, escitalopram) or SNRIs; review at 2–4 weeks; continue 6–12 months after remission before a slow taper."
+      ],
+      approach: [
+        "Mood, anhedonia, sleep, appetite, concentration, worry, panic, function; alcohol and drug use; trauma; physical causes.",
+        "Ask directly about suicidal thoughts, plans, means and protective factors; ask about domestic violence.",
+        "Bipolar screen before starting an antidepressant (past mania/hypomania, family history)."
+      ],
+      investigations: ["When indicated: FBC, TSH, B12/folate, iron studies, UEC/LFT, HbA1c; check medicines (steroids, isotretinoin, beta-blockers)."],
+      management: [
+        "Psychoeducation, sleep, activity, alcohol reduction, social connection.",
+        "Psychology via treatment plan or digital programs (MindSpot, THIS WAY UP) when waits are long.",
+        "Collaborative safety plan for anyone with suicidal thoughts; restrict means; involve supports with consent.",
+        "Warn about early activation, GI upset and sexual side effects; under-25s need closer monitoring for suicidality on starting.",
+        "Refer to psychiatry for diagnostic doubt, bipolar, psychosis, treatment resistance (two adequate trials) or high risk."
+      ],
+      redFlags: [
+        "Suicidal plan or intent, psychosis, severe self-neglect, mania, perinatal severe illness: same-day mental health assessment.",
+        "Serotonin syndrome with combinations (tramadol, triptans, St John's wort)."
+      ],
+      pearls: [
+        "Many patients prefer to start with one practical step; book the follow-up before they leave.",
+        "Discontinuation symptoms are common with paroxetine and venlafaxine; taper slowly."
+      ],
+      kalbarri: [
+        "Telehealth psychology and the WACHS Midwest Mental Health service fill local gaps; rural telehealth psychology is Medicare-rebated.",
+        "Crisis contacts: RuralLink (WA after-hours mental health, rural) 1800 552 002, Lifeline 13 11 14, 13YARN 13 92 76 for Aboriginal people."
+      ],
+      procedures: [],
+      sources: [
+        { title: "Department of Health – Better Access initiative", url: "https://www.health.gov.au/our-work/better-access-initiative" },
+        { title: "RANZCP – Mood disorders clinical practice guidelines (2020)" },
+        { title: "Head to Health", url: "https://www.headtohealth.gov.au/" }
+      ]
+    },
+
+    {
+      id: "contraception",
+      title: "Contraception and emergency contraception",
+      category: "General practice",
+      tags: ["LARC", "Implanon", "IUD", "Mirena", "COC", "MEC", "emergency contraception", "ulipristal"],
+      overview: "Offer long-acting reversible contraception (LARC) first: implants and IUDs are over 99% effective and need no daily effort.",
+      keyFacts: [
+        "Etonogestrel implant (Implanon NXT): 3 years; most common side effect is unpredictable bleeding.",
+        "Hormonal IUD (52 mg levonorgestrel) lasts 5+ years for contraception (check the current product information for extended use); copper IUD 5–10 years by device.",
+        "Use the medical eligibility criteria (UK MEC, used in Australia) before oestrogen: avoid combined pills with migraine with aura, age ≥35 and smoking, VTE history, BP ≥160/100, <6 weeks postpartum breastfeeding.",
+        "Emergency contraception: copper IUD within 5 days (most effective); ulipristal 30 mg within 120 h; levonorgestrel 1.5 mg within 72 h (less effective after). Ulipristal is less effective if a progestogen is started within 5 days after it.",
+        "Quick start: start most methods any day if pregnancy is reasonably excluded, with condoms for 7 days and a pregnancy test at 3–4 weeks if risk."
+      ],
+      approach: [
+        "Preferences, future pregnancy plans, bleeding, acne, migraine, BP, BMI, smoking, VTE history, medicines (enzyme inducers), STI risk."
+      ],
+      management: [
+        "Combined pill: start a 30 microgram or lower ethinylestradiol pill with levonorgestrel or norethisterone; continuous use (skip placebos) reduces bleeds.",
+        "Progestogen-only pill: drospirenone POP has a 24 h window; traditional POPs 3 h.",
+        "DMPA injection every 12 weeks; consider bone health with long-term use in teens.",
+        "Offer STI testing; condoms for STI protection."
+      ],
+      redFlags: [
+        "Calf pain, chest pain, breathlessness, severe headache or visual change on combined hormones: stop and assess urgently.",
+        "Pregnancy with an IUD in place: exclude ectopic."
+      ],
+      pearls: [
+        "Train in implant insertion and removal: a 10-minute procedure with big access benefits in rural towns.",
+        "Liver enzyme inducers (carbamazepine, rifampicin, some antiretrovirals) cut implant and pill efficacy; IUDs and DMPA are unaffected."
+      ],
+      kalbarri: [
+        "IUD insertion may need referral to Geraldton or a visiting service if no local GP is trained; stock implants and EC locally."
+      ],
+      procedures: [],
+      sources: [
+        { title: "Jean Hailes – Contraception", url: "https://www.jeanhailes.org.au/health-a-z/contraception" },
+        { title: "UK Medical Eligibility Criteria for Contraceptive Use (FSRH)", url: "https://www.fsrh.org/standards-and-guidance/uk-medical-eligibility-criteria-for-contraceptive-use-ukmec/" },
+        { title: "Therapeutic Guidelines – Sexual and reproductive health" }
+      ]
+    },
+
+    {
+      id: "menopause",
+      title: "Menopause and menopausal hormone therapy",
+      category: "General practice",
+      tags: ["MHT", "HRT", "vasomotor", "estradiol", "progesterone", "POI", "vaginal oestrogen"],
+      overview: "For healthy symptomatic women under 60 or within 10 years of menopause, the benefits of MHT usually outweigh the risks. Individualise and review yearly.",
+      keyFacts: [
+        "Diagnosis is clinical over 45 (12 months without periods, or symptoms with irregular cycles); FSH is not needed and unreliable in perimenopause.",
+        "Women with a uterus need a progestogen with oestrogen (micronised progesterone, dydrogesterone or the LNG-IUD).",
+        "Transdermal estradiol carries no increased VTE or stroke risk at standard doses, so it suits women with migraine, obesity or VTE risk factors.",
+        "Breast cancer risk is small with combined MHT (less than 1 extra case per 1,000 women per year of use) and lower with oestrogen alone.",
+        "Premature ovarian insufficiency (<40): give MHT or the COC until about age 51 for bone and cardiovascular protection.",
+        "Non-hormonal options for hot flushes: SSRIs/SNRIs (e.g. escitalopram, venlafaxine), gabapentin, clonidine, CBT."
+      ],
+      approach: [
+        "Symptom pattern (vasomotor, sleep, mood, joint pain, genitourinary), last period, contraception needs, breast and VTE history, migraine, CVD risk."
+      ],
+      investigations: ["BP, weight, CVD risk; breast screening up to date; cervical screening; DXA if fracture risk factors."],
+      management: [
+        "Start low-dose transdermal or oral estradiol with progesterone (cyclical if within 12 months of the last period, continuous after).",
+        "Vaginal oestrogen for genitourinary symptoms is safe long term and needs no progestogen.",
+        "Review at 3 months then yearly; no arbitrary stop date, reassess risk and benefit each year.",
+        "Testosterone may help low libido (hypoactive sexual desire) in postmenopausal women; monitor levels."
+      ],
+      redFlags: [
+        "Postmenopausal bleeding, or unscheduled bleeding after 6 months of MHT: investigate (transvaginal ultrasound ± endometrial sampling).",
+        "Avoid MHT with active breast cancer, active liver disease, unexplained vaginal bleeding or recent VTE (specialist advice)."
+      ],
+      pearls: [
+        "Perimenopausal women still need contraception: the LNG-IUD covers contraception, heavy bleeding and endometrial protection.",
+        "Mood symptoms in perimenopause often respond to MHT itself."
+      ],
+      kalbarri: [
+        "Many women won't raise menopause unprompted; ask during chronic care or cervical screening visits."
+      ],
+      procedures: [],
+      sources: [
+        { title: "Australasian Menopause Society", url: "https://www.menopause.org.au/" },
+        { title: "Jean Hailes – Menopause", url: "https://www.jeanhailes.org.au/health-a-z/menopause" }
+      ]
+    },
+
+    {
+      id: "antenatal-care",
+      title: "Antenatal care and GP shared care",
+      category: "General practice",
+      tags: ["first visit", "booking bloods", "folic acid", "GDM", "pertussis", "RSV vaccine", "anti-D", "shared care"],
+      overview: "GPs see most women first in pregnancy: confirm and date the pregnancy, do the booking tests, start supplements and vaccines, and plan who provides care.",
+      keyFacts: [
+        "Supplements: folic acid 0.4–0.5 mg daily (5 mg if diabetes, obesity, epilepsy medicines or previous neural tube defect) and iodine 150 micrograms daily.",
+        "First visit tests: FBC, blood group and antibodies, rubella, syphilis, HIV, hepatitis B and C, urine culture; varicella if immunity unknown; consider TSH, HbA1c, vitamin D, ferritin by risk; cervical screening if due.",
+        "Aneuploidy screening options: combined first-trimester screening (11–13+6 weeks) or cell-free DNA (from 10 weeks); offer to all, explain cost.",
+        "Vaccines: influenza (any trimester), pertussis (20–32 weeks, every pregnancy), RSV (28–36 weeks, funded on the NIP), COVID-19 per current advice.",
+        "GDM: 75 g OGTT at 24–28 weeks; early testing if high risk (previous GDM, BMI >30, ethnicity, PCOS, family history).",
+        "Rh-negative: anti-D prophylaxis at 28 and 34 weeks (or a single 28-week dose per local protocol) and after sensitising events."
+      ],
+      approach: [
+        "LMP and cycle, previous pregnancies and births, medical conditions, medicines (stop or switch teratogens, e.g. valproate, ACE inhibitors, isotretinoin), smoking, alcohol, drugs, family violence (ask privately), mental health (EPDS)."
+      ],
+      investigations: ["Dating ultrasound if dates uncertain; morphology scan at 18–20 weeks; repeat FBC and antibodies at 28 weeks; GBS swab at 35–37 weeks per local policy."],
+      management: [
+        "Shared care: GP does most visits with hospital visits at booking, ~20 weeks and from 36 weeks (varies by hospital).",
+        "Low-dose aspirin 150 mg nightly from 12–16 weeks to 36 weeks for women at high risk of pre-eclampsia.",
+        "Advice: food safety (listeria), exercise, travel, seatbelt, stop smoking; reduced fetal movements → same-day assessment."
+      ],
+      redFlags: [
+        "Bleeding, severe pain, BP ≥140/90 with symptoms, severe headache or visual change, reduced fetal movements, ruptured membranes, fever: urgent obstetric review."
+      ],
+      pearls: [
+        "WA is in a syphilis outbreak: repeat syphilis serology later in pregnancy per WA Health advice, especially for Aboriginal women and those at risk.",
+        "Write the EDD, blood group and key results on the pregnancy record the woman carries."
+      ],
+      kalbarri: [
+        "No birthing service locally: plan birth at Geraldton (or Perth for complex care) and talk early about travel, accommodation from 37–38 weeks and PATS.",
+        "Know the local after-hours obstetric pathway via Geraldton and ETS for bleeding or labour before transfer."
+      ],
+      procedures: [],
+      sources: [
+        { title: "Australian Government – Pregnancy Care Guidelines", url: "https://www.health.gov.au/resources/pregnancy-care-guidelines" },
+        { title: "Australian Immunisation Handbook – Pregnant women", url: "https://immunisationhandbook.health.gov.au/" },
+        { title: "KEMH (WA) – clinical guidelines", url: "https://kemh.health.wa.gov.au/" }
+      ]
+    },
+
+    {
+      id: "child-health",
+      title: "Childhood immunisation and well-child checks",
+      category: "General practice",
+      tags: ["NIP", "WA schedule", "catch-up", "AIR", "development", "4-year check", "Purple Book"],
+      overview: "Every child visit is a chance to check immunisations, growth and development, and to support parents.",
+      keyFacts: [
+        "Australian NIP schedule points: birth (hep B), 2, 4, 6, 12 and 18 months, and 4 years; WA adds state-funded vaccines (check the current WA schedule, e.g. infant RSV immunisation and influenza for children).",
+        "Check the Australian Immunisation Register (AIR) and plan catch-up with the Handbook's catch-up calculator.",
+        "Healthy Kids Check at 3–5 years (MBS health assessment, often with the 4-year vaccines): growth, vision, hearing, teeth, development, toileting, allergies.",
+        "Developmental red flags: no smile by 10 weeks, not sitting by 9 months, not walking by 18 months, no words by 18 months, any loss of skills, parental concern."
+      ],
+      approach: [
+        "Pregnancy and birth history, feeding, sleep, development milestones, family and social situation, parental mental health, smoke exposure."
+      ],
+      exam: ["Growth plotted on charts, hips (to 12 months), red reflex, testes, heart, fontanelle, skin, teeth."],
+      management: [
+        "Give all due vaccines at the same visit; paracetamol only for fever or pain after vaccination, not routinely (except with MenB under 2 years, where prophylactic paracetamol is recommended).",
+        "Report to AIR; record adverse events to WAVSS (WA Vaccine Safety Surveillance).",
+        "Refer early for developmental concerns (child development service, paediatrician, audiology)."
+      ],
+      redFlags: [
+        "Faltering growth, regression, unexplained bruising or injuries in a non-mobile infant (think non-accidental injury), persistent parental concern."
+      ],
+      pearls: [
+        "The only true contraindications are anaphylaxis to a previous dose or component, and live vaccines in pregnancy or significant immunosuppression.",
+        "Aboriginal children have extra funded vaccines (e.g. MenB, hep A, pneumococcal schedules differ): check Indigenous status."
+      ],
+      kalbarri: [
+        "The community child health nurse is a key partner; coordinate catch-up with them and the school immunisation program."
+      ],
+      procedures: [],
+      sources: [
+        { title: "Australian Immunisation Handbook", url: "https://immunisationhandbook.health.gov.au/" },
+        { title: "WA Health – WA immunisation schedule (check the current version)" }
+      ]
+    },
+
+    {
+      id: "ckd",
+      title: "Chronic kidney disease",
+      category: "General practice",
+      tags: ["eGFR", "ACR", "Kidney Health Check", "SGLT2 inhibitor", "ACE inhibitor", "referral"],
+      overview: "Detect it early with eGFR and urine ACR in at-risk people, slow progression with BP control, RAAS blockade and SGLT2 inhibitors, and cut cardiovascular risk.",
+      keyFacts: [
+        "Kidney Health Check (eGFR, urine ACR, BP) every 1–2 years for people with diabetes, hypertension, CVD, smoking, obesity, family history, Aboriginal or Torres Strait Islander people aged 18+, or past AKI.",
+        "CKD = eGFR <60 or albuminuria (ACR ≥2.5 mg/mmol men, ≥3.5 women) or other kidney damage for at least 3 months; stage by both eGFR and ACR.",
+        "BP target generally ≤130/80; ACEi or ARB for albuminuria (max tolerated dose), accept a creatinine rise up to 30%.",
+        "SGLT2 inhibitors slow decline with or without diabetes (start when eGFR ≥20–25 per product); add statin for CVD risk.",
+        "Refer to nephrology: eGFR <30, ACR ≥30 mg/mmol persistently, sustained eGFR fall of ≥25% (or ≥15 mL/min) within 12 months, hard-to-control BP, glomerulonephritis suspicion."
+      ],
+      approach: ["Medicines (NSAIDs, lithium, PPIs), urinary symptoms, haematuria, systemic disease, family history."],
+      investigations: ["Repeat eGFR and ACR to confirm chronicity; urine microscopy for haematuria; renal ultrasound; FBC, iron, calcium, phosphate, PTH from stage 3b."],
+      management: [
+        "Sick-day plan: pause SGLT2i, metformin, ACEi/ARB, diuretics and NSAIDs when vomiting or dehydrated (SADMANS).",
+        "Dose-adjust renally cleared medicines; avoid NSAIDs; vaccinate (influenza, pneumococcal, hepatitis B before dialysis).",
+        "Manage anaemia, acidosis and mineral bone disease with renal input from stage 4."
+      ],
+      redFlags: [
+        "Rapid eGFR fall, K+ ≥6.5, heavy proteinuria with oedema (nephrotic), haematuria with proteinuria and rising creatinine (nephritic): urgent discussion."
+      ],
+      pearls: [
+        "Aboriginal people develop CKD younger and progress faster; start checks at 18.",
+        "A stable eGFR of 50 in a 90-year-old without albuminuria needs a different conversation from the same eGFR at 40."
+      ],
+      kalbarri: [
+        "Telehealth nephrology from Geraldton or Perth works well; dialysis planning (home dialysis or relocation) needs early discussion."
+      ],
+      procedures: [],
+      sources: [
+        { title: "Kidney Health Australia – CKD Management in Primary Care handbook", url: "https://kidney.org.au/health-professionals" }
+      ]
+    },
+
+    {
+      id: "osteoporosis",
+      title: "Osteoporosis and fracture prevention",
+      category: "General practice",
+      tags: ["DXA", "bisphosphonate", "denosumab", "minimal trauma fracture", "falls", "vitamin D"],
+      overview: "A minimal-trauma fracture after 50 is osteoporosis until proven otherwise: investigate, treat and prevent the next fracture.",
+      keyFacts: [
+        "Who to assess: anyone over 50 with a minimal-trauma fracture, people on long-term glucocorticoids, early menopause, aromatase inhibitors or androgen deprivation, and everyone aged 70 or more.",
+        "Diagnosis: DXA T-score ≤ −2.5, or any minimal-trauma hip or vertebral fracture regardless of BMD.",
+        "Estimate fracture risk with FRAX or the Garvan calculator; treat high-risk people.",
+        "First line: oral bisphosphonate (alendronate, risedronate) or zoledronic acid yearly; denosumab 6-monthly. Very high risk (multiple or recent vertebral fractures): anabolic agents (teriparatide, romosozumab) via specialist criteria.",
+        "Never stop denosumab without a follow-on bisphosphonate: rebound vertebral fractures can occur."
+      ],
+      approach: ["Fractures, falls, height loss, back pain, medicines, menopause age, alcohol, smoking, diet, malabsorption, endocrine disease."],
+      investigations: ["DXA (Medicare criteria apply), calcium, vitamin D, UEC, LFT, TSH, testosterone in men, coeliac serology, SPEP if vertebral fracture; spine X-ray for height loss or back pain."],
+      management: [
+        "Resistance and impact exercise, balance training, falls prevention, dietary calcium about 1,000–1,300 mg/day, vitamin D if low.",
+        "Dental review before starting antiresorptives where possible; jaw osteonecrosis is rare at osteoporosis doses.",
+        "Bisphosphonate 'drug holiday' after 5 years oral or 3 years IV in lower-risk people; reassess."
+      ],
+      redFlags: ["New thigh or groin pain on bisphosphonates (atypical femoral fracture); hypocalcaemia with denosumab in CKD."],
+      pearls: [
+        "Vertebral fractures are often silent: measure height yearly and image if it falls by 3 cm.",
+        "Check PBS criteria before prescribing; they differ by age, T-score and fracture history."
+      ],
+      kalbarri: ["DXA is in Geraldton; zoledronic acid infusions can be arranged locally or there to save repeat trips."],
+      procedures: [],
+      sources: [
+        { title: "RACGP/Healthy Bones Australia – Osteoporosis management and fracture prevention (2024)", url: "https://www.racgp.org.au/clinical-resources/clinical-guidelines/key-racgp-guidelines/view-all-racgp-guidelines/osteoporosis" },
+        { title: "Healthy Bones Australia", url: "https://healthybonesaustralia.org.au/" }
+      ]
+    },
+
+    {
+      id: "sti",
+      title: "Sexual health and STI testing",
+      category: "General practice",
+      tags: ["chlamydia", "gonorrhoea", "syphilis", "HIV", "PrEP", "contact tracing", "WA syphilis outbreak"],
+      overview: "Test opportunistically, treat promptly, trace contacts. Syphilis is resurging in WA, including congenital syphilis.",
+      keyFacts: [
+        "Chlamydia/gonorrhoea: NAAT on first-pass urine or self-collected vaginal swab; add throat and anal swabs by sexual practice (MSM, sex workers).",
+        "Offer yearly chlamydia testing to sexually active people under 30; add syphilis, HIV and hepatitis B serology as indicated.",
+        "Chlamydia: doxycycline 100 mg twice daily for 7 days (azithromycin 1 g in pregnancy).",
+        "Gonorrhoea: ceftriaxone 500 mg IM plus azithromycin 1 g orally (check local resistance guidance; take a culture before treatment if possible).",
+        "Early syphilis: benzathine benzylpenicillin 2.4 million units IM once; late latent: weekly for 3 weeks. Syphilis, gonorrhoea, chlamydia and HIV are notifiable."
+      ],
+      approach: ["Symptoms, partners (gender, number, overseas), condom use, PrEP, previous STIs, pregnancy, injecting drug use; check confidentiality and consent."],
+      management: [
+        "Treat contacts empirically; use Let Them Know or health department support for partner notification.",
+        "Abstain from sex until 7 days after treatment and until partners are treated; retest at 3 months (reinfection is common).",
+        "HIV PrEP for those at risk (tenofovir/emtricitabine, PBS-listed): HIV, renal and STI tests every 3 months.",
+        "Test of cure for gonorrhoea (throat) and syphilis serology follow-up (RPR at 3, 6, 12 months)."
+      ],
+      redFlags: [
+        "Pelvic pain with an STI: treat as PID (ceftriaxone + doxycycline + metronidazole).",
+        "Syphilis in pregnancy: urgent treatment and specialist liaison to prevent congenital syphilis."
+      ],
+      pearls: [
+        "Syphilis is the great mimic: rash on palms and soles, painless ulcer, alopecia, uveitis, neuro symptoms.",
+        "The WA Silver Book is the go-to reference for WA STI management and contact tracing."
+      ],
+      kalbarri: [
+        "Small towns make confidentiality vital: offer self-collected swabs and discreet results; WACHS Midwest public health supports contact tracing."
+      ],
+      procedures: [],
+      sources: [
+        { title: "Australian STI Management Guidelines", url: "https://sti.guidelines.org.au/" },
+        { title: "WA Health – Silver Book (STI/BBV management)", url: "https://www.health.wa.gov.au/silverbook" }
+      ]
+    },
+
+    {
+      id: "dementia",
+      title: "Cognitive decline and dementia",
+      category: "General practice",
+      tags: ["GPCOG", "RUDAS", "KICA", "memory clinic", "driving", "advance care planning", "BPSD"],
+      overview: "Take memory concerns seriously, exclude reversible causes, make a timely diagnosis, and plan care with the person and their family.",
+      keyFacts: [
+        "Screening tools: GPCOG or MiniCog (quick), MoCA, RUDAS for culturally and linguistically diverse people, KICA-Cog for Aboriginal and Torres Strait Islander people.",
+        "Delirium and depression are common mimics and co-exist with dementia.",
+        "Anticholinergic medicines (oxybutynin, amitriptyline, some antihistamines) worsen cognition: review the medicine list.",
+        "Cholinesterase inhibitors (donepezil, rivastigmine, galantamine) for mild–moderate Alzheimer's; PBS requires specialist confirmation of diagnosis.",
+        "Antipsychotics for BPSD only after non-drug approaches, at the lowest dose and shortest time (risperidone is PBS-listed with limits)."
+      ],
+      approach: ["Onset and course, which domains, function (finances, medicines, driving), safety, mood, alcohol, vascular risk, family history; collateral history from family."],
+      investigations: ["FBC, UEC, calcium, LFT, TSH, B12/folate, glucose/HbA1c, syphilis and HIV if risk; CT brain (MRI via specialist referral)."],
+      management: [
+        "Refer to a memory clinic or geriatrician for diagnosis and treatment decisions.",
+        "Discuss driving and fitness-to-drive reporting (WA: Department of Transport medical assessment).",
+        "Advance care planning, enduring power of attorney and guardianship while the person can still decide.",
+        "Carer support: Dementia Australia helpline 1800 100 500, Dementia Support Australia (BPSD advice, 24/7), My Aged Care for services."
+      ],
+      redFlags: ["Rapid decline over weeks, young onset (<65), focal neurology, gait disturbance with incontinence, headache: urgent investigation."],
+      pearls: [
+        "Say the word 'dementia' clearly and with kindness; families usually want a name for it.",
+        "A 75+ health assessment is a natural place to screen."
+      ],
+      kalbarri: [
+        "Telehealth geriatrics and the WACHS Midwest aged care assessment team (ACAT) can reduce trips; plan for residential care options in Geraldton early."
+      ],
+      procedures: [],
+      sources: [
+        { title: "Dementia Australia – health professionals", url: "https://www.dementia.org.au/" },
+        { title: "Dementia Support Australia", url: "https://www.dementia.com.au/" },
+        { title: "RACGP – aged care clinical guide (Silver Book)" }
+      ]
+    },
+
+    {
+      id: "iron-fatigue",
+      title: "Fatigue and iron deficiency",
+      category: "General practice",
+      tags: ["ferritin", "iron infusion", "ferric carboxymaltose", "coeliac", "B12", "TATT"],
+      overview: "Tiredness is one of the commonest GP presentations. Look for treatable causes; iron deficiency is common and always needs a cause.",
+      keyFacts: [
+        "Ferritin <30 microg/L confirms iron deficiency; ferritin is falsely raised by inflammation (check CRP), so iron deficiency is possible up to about 100 with inflammation.",
+        "In men and postmenopausal women, iron deficiency needs GI investigation (gastroscopy and colonoscopy) unless another cause is clear; coeliac serology for everyone.",
+        "Oral iron: 60–100 mg elemental iron once daily or on alternate days (better absorbed and tolerated); recheck Hb in 2–4 weeks (should rise ~10 g/L) and ferritin after 3 months.",
+        "IV iron when oral fails or isn't tolerated, severe deficiency, late pregnancy, or malabsorption; ferric carboxymaltose can cause hypophosphataemia with repeated doses.",
+        "Other fatigue causes: depression, sleep apnoea, hypothyroidism, diabetes, anaemia, B12 deficiency, medicines, alcohol, post-viral illness, cancer (red flags)."
+      ],
+      approach: ["Sleep and snoring, mood, workload, menstrual losses, diet (vegetarian), GI symptoms, weight loss, fevers, sweats, medicines, alcohol."],
+      investigations: ["FBC, iron studies, CRP, UEC, LFT, TSH, HbA1c, B12/folate, coeliac serology; urine for blood; consider sleep study."],
+      management: [
+        "Treat the cause (heavy menstrual bleeding, GI loss, diet).",
+        "Explain realistic expectations; follow up rather than over-investigating when initial tests are normal."
+      ],
+      redFlags: ["Weight loss, night sweats, lymphadenopathy, GI bleeding, iron deficiency anaemia in men or postmenopausal women: investigate promptly."],
+      pearls: ["Take oral iron with vitamin C and away from tea, coffee, calcium and PPIs.", "IV iron skin staining is permanent: use a good cannula and stop if extravasation."],
+      kalbarri: ["Iron infusions can be done locally if the clinic has monitoring and anaphylaxis capability; otherwise Geraldton day unit."],
+      procedures: [],
+      sources: [
+        { title: "Australian Prescriber – Iron deficiency and iron deficiency anaemia", url: "https://australianprescriber.tg.org.au/" },
+        { title: "Gastroenterological Society of Australia – iron deficiency clinical update", url: "https://www.gesa.org.au/" }
+      ]
+    },
+
+    {
+      id: "thyroid",
+      title: "Abnormal thyroid function",
+      category: "General practice",
+      tags: ["TSH", "hypothyroidism", "Graves", "thyroiditis", "levothyroxine", "pregnancy", "nodule"],
+      overview: "TSH is the screening test; interpret free T4 alongside it, repeat borderline results, and treat overt disease.",
+      keyFacts: [
+        "Overt hypothyroidism (high TSH, low fT4): levothyroxine about 1.6 microg/kg/day; start 25–50 microg in older people or with heart disease; recheck TSH 6 weeks after each change.",
+        "Subclinical hypothyroidism (TSH up, fT4 normal): repeat in 6–12 weeks with TPO antibodies; treat if TSH >10, pregnancy or planning pregnancy, or symptoms with positive antibodies.",
+        "Hyperthyroidism: Graves' (TRAb positive), toxic nodule(s) or thyroiditis (painful or postpartum, self-limiting); beta-blocker for symptoms, carbimazole for Graves' with endocrinology input.",
+        "Pregnancy: increase levothyroxine by about 25–30% (e.g. two extra doses a week) as soon as pregnancy is confirmed; aim for TSH in the trimester-specific range.",
+        "Thyroid nodules: TSH then ultrasound; fine-needle aspiration based on ultrasound risk features (TIRADS)."
+      ],
+      approach: ["Symptoms, goitre, eye signs, medicines (amiodarone, lithium, immune checkpoint inhibitors, biotin interferes with assays), pregnancy, recent illness."],
+      investigations: ["TSH ± fT4, fT3 if TSH low; TPO and TRAb antibodies; thyroid ultrasound only for nodules or goitre, not for simple hypothyroidism."],
+      management: [
+        "Take levothyroxine on an empty stomach, separate from iron and calcium by 4 hours.",
+        "Agranulocytosis warning with carbimazole: sore throat or fever → urgent FBC.",
+        "Refer: Graves' disease, toxic nodules, thyroid eye disease, suspicious nodules, pregnancy with hyperthyroidism."
+      ],
+      redFlags: ["Thyroid storm or myxoedema coma (confusion, fever or hypothermia, cardiovascular instability): ED.", "Rapidly enlarging neck mass, stridor, hoarse voice: urgent assessment."],
+      pearls: ["Don't test thyroid function during acute illness unless it's relevant; sick euthyroid results mislead.", "Overtreatment raises AF and osteoporosis risk in older people; keep TSH in range."],
+      kalbarri: ["Thyroid ultrasound and FNA are in Geraldton; telehealth endocrinology for Graves' disease."],
+      procedures: [],
+      sources: [
+        { title: "Therapeutic Guidelines – Endocrinology" },
+        { title: "Australian Prescriber – thyroid articles", url: "https://australianprescriber.tg.org.au/" }
+      ]
+    },
+
+    {
+      id: "rural-gp",
+      title: "Rural general practice and rural generalism",
+      category: "General practice",
+      tags: ["rural generalist", "ACRRM", "RVTS", "MMM", "PATS", "telehealth", "RFDS", "scope of practice"],
+      overview: "Rural GPs combine clinic, emergency, inpatient and procedural care with population health, often with limited backup. Plan for distance in every decision.",
+      keyFacts: [
+        "Modified Monash Model (MM 1–7) classifies remoteness; Kalbarri is MM6. Many incentives and training rules depend on it.",
+        "Training pathways: AGPT (ACRRM or RACGP Rural Generalist), RVTS for doctors already in remote or First Nations communities, and practice-based pathways; additional skills (emergency, obstetrics, anaesthetics, mental health, Aboriginal health).",
+        "Rural emergency work: stabilise, call for help early (ETS, retrieval), and keep skills current (EMST/ETM, ALS, paediatric emergency courses).",
+        "Patient Assisted Travel Scheme (PATS, WA) subsidises travel and accommodation for specialist care more than 100 km away.",
+        "Telehealth (video) for specialists and allied health is routine and Medicare-rebated in rural areas."
+      ],
+      approach: [
+        "Every plan asks: what can be safely done here, what needs Geraldton or Perth, and how will the patient get there and back.",
+        "Know your community: Aboriginal health services, pharmacy hours, police, ambulance (St John WA, often volunteer-run in small towns), RFDS, schools and aged care."
+      ],
+      management: [
+        "Build relationships with the regional hospital, retrieval services and visiting specialists; a phone call is often better than a letter.",
+        "Keep good procedural and emergency kits; run regular team drills (anaphylaxis, paediatric resus, PPH).",
+        "Use chronic care plans, recall systems and the practice nurse to cover a wide population.",
+        "Protect your own health: boundaries when everyone knows you, peer support, leave cover (locum programs), CRANAplus Bush Support Line 1800 805 391."
+      ],
+      redFlags: ["Weather, road closures and limited flights change your options: escalate earlier than you would in the city."],
+      pearls: [
+        "Document your reasoning when you manage locally what a city doctor would send to ED.",
+        "Retain and learn from cases: rural practice gives broad, high-value CPD."
+      ],
+      kalbarri: [
+        "Kalbarri: remote coastal town with a WACHS health centre, Geraldton about 2 hours away, RFDS for urgent retrieval, and tourism-driven seasonal workload (injuries, snakebite, marine stings, heat)."
+      ],
+      procedures: [],
+      sources: [
+        { title: "ACRRM – Rural Generalist training", url: "https://www.acrrm.org.au/" },
+        { title: "RVTS – Remote Vocational Training Scheme", url: "https://rvts.org.au/" },
+        { title: "Department of Health – Modified Monash Model", url: "https://www.health.gov.au/topics/rural-health-workforce/classifications/mmm" },
+        { title: "CRANAplus Bush Support Line", url: "https://crana.org.au/" }
+      ]
+    },
+
     {
       id: "chest-pain",
       title: "Chest pain (suspected ACS)",
