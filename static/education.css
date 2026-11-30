@@ -90,5 +90,20 @@ html[data-stealth="on"] #education-tab .edu-btn.primary{background:#e8e8e8;color
 html[data-stealth="on"] #education-tab .edu-dropzone{border-color:#c6c6c6}
 #education-tab .edu-migrate{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #f5b84a66;background:#f5b84a12;border-radius:10px;padding:10px 12px;font-size:13px}
 @media (max-width:700px){#education-tab .edu-file{grid-template-columns:minmax(0,1fr) auto}#education-tab .edu-file-actions{grid-column:1/-1}}
+#education-tab .edu-lectures{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
+#education-tab .edu-lectures h4{margin:0}
+#education-tab .edu-video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+#education-tab .edu-video{margin:0;display:grid;gap:8px;align-content:start}
+#education-tab .edu-video-frame,#education-tab .edu-video-iframe{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;overflow:hidden;background:#000;padding:0;cursor:pointer}
+#education-tab .edu-thumb{position:absolute;inset:0;background:#111 center/cover no-repeat;opacity:.9;transition:opacity .2s ease}
+#education-tab .edu-video-frame:hover .edu-thumb,#education-tab .edu-video-frame:focus-visible .edu-thumb{opacity:1}
+#education-tab .edu-video-frame:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#education-tab .edu-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+#education-tab .edu-video figcaption{display:grid;gap:2px;font-size:13px;line-height:1.4}
+#education-tab .edu-video figcaption strong{font-size:13.5px}
+#education-tab .edu-video-note{color:var(--text);opacity:.85}
+#education-tab .edu-video figcaption a{color:var(--accent);font-weight:600;font-size:12.5px;text-decoration:none;margin-top:2px}
+#education-tab .edu-has-video{color:var(--accent);font-weight:700}
+@media print{#education-tab .edu-lectures{display:none}}
 @media (max-width:700px){#education-tab .edu-form-2{grid-template-columns:1fr}#education-tab .edu-row{grid-template-columns:1fr}}
 @media print{#education-tab .edu-backup,#education-tab .edu-subnav,#education-tab .edu-form,#education-tab .edu-btn{display:none}}

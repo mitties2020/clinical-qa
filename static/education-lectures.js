@@ -1,0 +1,130 @@
+/*
+ * Vivid Medi – Education: lecture videos embedded in presentations and procedures.
+ * Every video id was checked live against YouTube oEmbed (exists + embedding allowed) on 2026-11-30.
+ * Fields: id (YouTube video id), title, channel, note (why it's worth watching).
+ */
+window.VIVID_LECTURES = {
+  checked: "2026-11-30",
+  presentations: {
+    "chest-pain": [
+      { id: "-i67erljNYI", title: "An Approach to Chest Pain", channel: "Strong Medicine (Stanford)", note: "Structured diagnostic approach centred on not missing ACS and the other life-threatening causes." }
+    ],
+    "syncope": [
+      { id: "iJ6g5rsQKaM", title: "An Approach to Syncope", channel: "Strong Medicine (Stanford)", note: "Reflex vs cardiogenic vs orthostatic syncope, and how to work each up." },
+      { id: "JPoRshOqS8E", title: "Ep 172 Syncope Simplified with David Carr", channel: "EM Cases", note: "A simplified approach using history, examination and ECG alone to decide who needs more." }
+    ],
+    "abdo-pain": [
+      { id: "_PDOXlVGeuY", title: "An Approach to Acute Abdominal Pain", channel: "Strong Medicine (Stanford)", note: "Causes by location and the surgical abdomen: useful when imaging is hours away." }
+    ],
+    "headache": [
+      { id: "lcdtw93A3Zs", title: "An Approach to Headache", channel: "Strong Medicine (Stanford)", note: "Tension vs migraine, and the red flags that should trigger neuroimaging." }
+    ],
+    "vertigo": [
+      { id: "28CZLdjIAlc", title: "An Approach to Vertigo", channel: "Strong Medicine (Stanford)", note: "Includes a demonstration of the HINTS exam." },
+      { id: "aZG9KSVUj_M", title: "Guest Lecture – Vertigo (Dr Peter Johns)", channel: "Kings of County EM", note: "Dr Johns teaching vertigo with real-time feedback on performing HINTS." }
+    ],
+    "diabetes-emergency": [
+      { id: "5vV2rqSLtLU", title: "Diabetic Ketoacidosis (DKA)", channel: "Strong Medicine (Stanford)", note: "Presentation, causes and management of DKA, with a comparison to HHS." }
+    ],
+    "asthma": [
+      { id: "4fMM6qTa7bY", title: "Asthma and COPD: Acute Exacerbations", channel: "Strong Medicine (Stanford)", note: "Recognising and treating exacerbations, including peak flow and when antibiotics help." }
+    ],
+    "copd": [
+      { id: "kUNxXRqDBWs", title: "COPD Exacerbations", channel: "Strong Medicine (Stanford)", note: "Quick overview of diagnosis and treatment of COPD exacerbations." },
+      { id: "4fMM6qTa7bY", title: "Asthma and COPD: Acute Exacerbations", channel: "Strong Medicine (Stanford)", note: "Side-by-side approach to both exacerbations." }
+    ],
+    "af": [
+      { id: "_IXv8-5C9NA", title: "Rate vs. Rhythm Control in AF", channel: "Harvard Medical School Continuing Education", note: "How to choose rate or rhythm control for an individual patient." }
+    ],
+    "stroke": [
+      { id: "-idw58Yo4Do", title: "Stroke Diagnosis and Treatment", channel: "Rhesus Medicine", note: "Exam findings, the role of imaging, and acute and long-term treatment of ischaemic and haemorrhagic stroke." }
+    ],
+    "anaphylaxis": [
+      { id: "QuL4ENOvl58", title: "Recognising and treating anaphylaxis – why adrenaline, not antihistamines", channel: "Food Allergy Canada (Dr Wade Watson)", note: "Recognition and why adrenaline comes first. Pitched broadly, so it's also useful for patient education." }
+    ],
+    "febrile-child": [
+      { id: "CICjxkz453s", title: "Approach to Fever", channel: "OPENPediatrics (Boston Children's)", note: "Fever physiology and a structured approach to evaluating and managing the febrile child." }
+    ],
+    "snakebite": [
+      { id: "lLkw4BXa7pQ", title: "How to treat a snake bite (first aid)", channel: "St John WA", note: "WA first-aid standard for pressure immobilisation. Useful to compare with what arrives at the clinic." },
+      { id: "urRfCpj6zXM", title: "Snake Bite Envenomation in Australia with Dr Tim Jackson", channel: "Podcast (video)", note: "Australian venomous snakes and envenomation, discussed with a venom researcher." }
+    ],
+    "hot-joint": [
+      { id: "ToLPT_FSRwU", title: "Understanding Septic Arthritis", channel: "Zero To Finals", note: "Concise visual summary of septic arthritis." },
+      { id: "ikXvLLlpoas", title: "Knee Aspiration / Injection – Lateral Approach", channel: "RheumTutor (Dr Raj Carmona, McMaster)", note: "Real aspiration with tips: the diagnostic step for a hot knee." }
+    ],
+    "early-pregnancy": [
+      { id: "75vqbUYqcLs", title: "ED Management of Vaginal Bleeding in Pregnancy", channel: "EM Ottawa (Grand Rounds)", note: "Grand rounds on assessment and management of bleeding in pregnancy, including ectopic." }
+    ],
+    "mh-crisis": [
+      { id: "5NLBZUtn2AM", title: "Managing suicidal ideation and high-risk patients", channel: "North Western Melbourne PHN", note: "Australian GP-focused webinar on managing suicidal ideation in general practice." }
+    ],
+    "shoulder": [
+      { id: "jIVjVRXo79w", title: "Cunningham Technique for relocating a dislocated shoulder", channel: "Dr Cunningham (dislocation.com.au)", note: "Australian no-sedation reduction, demonstrated on a patient." },
+      { id: "Xvx-n0vf8pY", title: "The Cunningham Technique (multi-angle)", channel: "Continulus", note: "Multi-angle view showing the positioning that makes it work." }
+    ],
+    "knee-oa": [
+      { id: "ikXvLLlpoas", title: "Knee Aspiration / Injection – Lateral Approach", channel: "RheumTutor (Dr Raj Carmona, McMaster)", note: "Step-by-step real procedure with clinical pearls." }
+    ],
+    "wounds": [
+      { id: "z8oWv-nVO6g", title: "Simple interrupted suture", channel: "Geeky Medics", note: "Clear demonstration of the core wound-closure technique." }
+    ],
+    "skin-check": [
+      { id: "fh7JqyxmYDw", title: "Punch Biopsy (4 mm)", channel: "Dr David Buckley", note: "GP-level punch biopsy under local anaesthetic, with closure." }
+    ],
+    "cellulitis": [
+      { id: "7tt-KZTUH4A", title: "Incision and Drainage of Cutaneous Abscesses", channel: "Core EM", note: "When cellulitis has a drainable collection." }
+    ],
+    "eye": [
+      { id: "3X2g3Nm5g3U", title: "How to remove a corneal foreign body", channel: "Arclight Project / WHO Primary Eye Care", note: "Safe technique designed for low-resource and primary care settings." }
+    ],
+    "epistaxis": [
+      { id: "ekGsM9CZSpY", title: "How To Place An Epistaxis TXA Pack", channel: "EM:RAP", note: "Tranexamic acid in an anterior pack when compression and vasoconstrictors fail." }
+    ],
+    "ingrown-nail": [
+      { id: "8F_3DxGdIxA", title: "Ingrown Nail Permanent Surgical Edge Resection", channel: "SFG Podiatry (Brisbane)", note: "Australian nail-edge resection with phenol to the matrix." }
+    ]
+  },
+  procedures: {
+    "knee-injection": [
+      { id: "ikXvLLlpoas", title: "Knee Aspiration / Injection – Lateral Approach", channel: "RheumTutor (Dr Raj Carmona, McMaster)", note: "Real procedure with lots of tips." }
+    ],
+    "shoulder-reduction": [
+      { id: "jIVjVRXo79w", title: "Cunningham Technique for relocating a dislocated shoulder", channel: "Dr Cunningham (dislocation.com.au)", note: "The originator's own demonstration on a patient." },
+      { id: "Xvx-n0vf8pY", title: "The Cunningham Technique (multi-angle)", channel: "Continulus", note: "Watch the patient positioning closely." }
+    ],
+    "digital-block": [
+      { id: "i51y6t1YRNQ", title: "Digital Nerve Block", channel: "Core EM", note: "Brief, practical regional anaesthesia for the finger." }
+    ],
+    "laceration": [
+      { id: "z8oWv-nVO6g", title: "Simple interrupted suture", channel: "Geeky Medics", note: "Technique and instrument tie." }
+    ],
+    "punch-biopsy": [
+      { id: "fh7JqyxmYDw", title: "Punch Biopsy (4 mm)", channel: "Dr David Buckley", note: "Local anaesthetic, biopsy and closure." }
+    ],
+    "abscess": [
+      { id: "7tt-KZTUH4A", title: "Incision and Drainage of Cutaneous Abscesses", channel: "Core EM", note: "Brief practical I&D." }
+    ],
+    "fish-hook": [
+      { id: "NmKhQ3BK7LQ", title: "Finger Fishhook and Needle Barb Release Technique", channel: "Larry B. Mellick, MD", note: "Needle barb-release technique shown on a real patient." }
+    ],
+    "corneal-fb": [
+      { id: "3X2g3Nm5g3U", title: "How to remove a corneal foreign body", channel: "Arclight Project / WHO Primary Eye Care", note: "Includes when to ask for specialist help." }
+    ],
+    "ingrown-toenail": [
+      { id: "8F_3DxGdIxA", title: "Ingrown Nail Permanent Surgical Edge Resection", channel: "SFG Podiatry (Brisbane)", note: "Edge resection with phenol matrixectomy." }
+    ],
+    "epley": [
+      { id: "9SLm76jQg3g", title: "Epley Maneuver to Treat BPPV", channel: "Fauquier ENT", note: "Right posterior-canal Epley with an inner-ear animation. Do Dix–Hallpike first." }
+    ],
+    "nasal-packing": [
+      { id: "ekGsM9CZSpY", title: "How To Place An Epistaxis TXA Pack", channel: "EM:RAP", note: "TXA-soaked anterior pack technique." }
+    ],
+    "io-access": [
+      { id: "858UTI_5A7c", title: "Intraosseous needle insertion – EZ-IO drill system", channel: "Andrew Quested", note: "Indications, sites, equipment, technique and tips." }
+    ],
+    "pib": [
+      { id: "lLkw4BXa7pQ", title: "How to treat a snake bite (pressure immobilisation)", channel: "St John WA", note: "WA standard first-aid bandaging technique." }
+    ]
+  }
+};

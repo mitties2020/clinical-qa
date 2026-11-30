@@ -814,7 +814,9 @@
     }).slice().sort(function (a, b) { return a.title.localeCompare(b.title); });
     list.innerHTML = items.length ? items.map(function (it) {
       return '<button type="button" class="edu-pres-item" data-action="' + (isPres ? "open-pres" : "open-proc") + '" data-id="' + esc(it.id) + '">' +
-        '<span class="edu-row-title">' + esc(it.title) + '</span><span class="edu-muted">' + esc(it.category) + "</span></button>";
+        '<span class="edu-row-title">' + esc(it.title) + '</span><span class="edu-muted">' + esc(it.category) +
+        (lectureCount(isPres ? "presentations" : "procedures", it.id) ? ' · <span class="edu-has-video">▶ ' + lectureCount(isPres ? "presentations" : "procedures", it.id) + " video" + (lectureCount(isPres ? "presentations" : "procedures", it.id) > 1 ? "s" : "") + "</span>" : "") +
+        "</span></button>";
     }).join("") : '<div class="edu-empty">Nothing matches.</div>';
   }
 
@@ -837,6 +839,31 @@
     }).join("") + "</div>" : "";
   }
 
+  // ---------- lecture videos (static/education-lectures.js) ----------
+  const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+  function lectureList(kind, id) {
+    const L = window.VIVID_LECTURES;
+    const list = L && L[kind] && L[kind][id];
+    return Array.isArray(list) ? list.filter(function (v) { return v && YT_ID.test(v.id); }) : [];
+  }
+  function lectureCount(kind, id) { return lectureList(kind, id).length; }
+  function lectureSection(kind, id) {
+    const list = lectureList(kind, id);
+    if (!list.length) return "";
+    return '<section class="edu-lectures" aria-label="Lecture videos"><h4>Watch' + (list.length > 1 ? " · " + list.length + " lectures" : "") + "</h4>" +
+      '<div class="edu-video-grid">' + list.map(function (v) {
+        return '<figure class="edu-video">' +
+          '<button type="button" class="edu-video-frame" data-action="play-video" data-vid="' + esc(v.id) + '" data-title="' + esc(v.title) + '" aria-label="Play: ' + esc(v.title) + '">' +
+            '<span class="edu-thumb" style="background-image:url(https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg)"></span>' +
+            '<span class="edu-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg></span>' +
+          "</button>" +
+          '<figcaption><strong>' + esc(v.title) + '</strong><span class="edu-muted">' + esc(v.channel || "") + "</span>" +
+            (v.note ? '<span class="edu-video-note">' + esc(v.note) + "</span>" : "") +
+            '<a href="https://www.youtube.com/watch?v=' + esc(v.id) + '" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>' +
+          "</figcaption></figure>";
+      }).join("") + "</div></section>";
+  }
+
   function renderPresDetail(host, data) {
     const it = data.items.find(function (x) { return x.id === presOpenId; });
     if (!it) { presOpenId = null; renderPresLibrary(); return; }
@@ -848,6 +875,7 @@
         '<div><span class="edu-pill">' + esc(it.category) + '</span><h3 class="edu-detail-title">' + esc(it.title) + "</h3>" +
         '<p class="edu-lead">' + esc(it.overview) + "</p></div>" +
         procedureChips(it.procedures) +
+        lectureSection("presentations", it.id) +
         '<div class="edu-pres-sections">' +
           section("Pathophysiology", it.patho, "patho") +
           section("Key facts, scores & doses", it.keyFacts, "facts") +
@@ -877,6 +905,7 @@
         '<div><span class="edu-pill">' + esc(p.category) + '</span><h3 class="edu-detail-title">' + esc(p.title) + "</h3>" +
         '<p class="edu-lead">' + esc(p.summary) + "</p></div>" +
         relatedPresentations(p.id) +
+        lectureSection("procedures", p.id) +
         '<div class="edu-pres-sections">' +
           section("Indications", p.indications) +
           section("Contraindications / when to refer", p.contraindications, "danger") +
@@ -1162,6 +1191,19 @@
     "delete-link": function (btn) {
       state.links = state.links.filter(function (l) { return l.id !== btn.getAttribute("data-id"); });
       save(); renderResources();
+    },
+    "play-video": function (btn) {
+      const vid = btn.getAttribute("data-vid");
+      if (!YT_ID.test(vid || "")) return;
+      const frame = document.createElement("iframe");
+      frame.className = "edu-video-iframe";
+      frame.src = "https://www.youtube-nocookie.com/embed/" + vid + "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
+      frame.title = btn.getAttribute("data-title") || "Lecture video";
+      frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.loading = "lazy";
+      btn.replaceWith(frame);
     },
     "open-pres": function (btn) { presOpenId = btn.getAttribute("data-id"); renderPresLibrary(); },
     "close-pres": function () {
