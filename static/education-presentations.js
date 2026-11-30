@@ -1043,47 +1043,93 @@ window.VIVID_PRESENTATIONS = {
       id: "burns",
       title: "Burns",
       category: "Environmental, bites & injury",
-      tags: ["first aid", "TBSA", "Parkland", "Fiona Stanley", "escharotomy"],
-      overview: "Cool, cover, calculate, call. Cool running water for 20 minutes is effective up to 3 hours after injury.",
-      patho: "Heat coagulates tissue (zone of coagulation) surrounded by a zone of stasis that can be saved by cooling and resuscitation, and a zone of hyperaemia. Large burns trigger systemic capillary leak (burn shock) over the first 24 h.",
+      tags: ["first aid", "TBSA", "Parkland", "Fiona Stanley", "Perth Children's", "escharotomy", "chemical", "electrical", "Acticoat", "Mepilex Ag"],
+      overview: "Manage as trauma first: complete the primary survey before focusing on the burn. Then cool, keep warm, assess size and depth, give analgesia and call the burns unit early. In Kalbarri the key early decision is transfer or not, because it decides how you dress the burn.",
+      patho: "Heat coagulates the centre of the burn (zone of coagulation). Around it, a zone of stasis can still be saved by prompt cooling and good resuscitation, or lost to drying, infection and hypoperfusion; outside that is a zone of hyperaemia. Large burns cause systemic capillary leak (burn shock) over the first 24 h, with fluid sequestered into burnt and unburnt tissue. Inhaled heat and smoke cause upper-airway oedema that progresses over hours, and carbon monoxide or cyanide toxicity in enclosed-space fires.",
       keyFacts: [
-        "IV resuscitation for burns >20% TBSA in adults, >10% in children.",
-        "Modified Parkland: 3 mL × kg × %TBSA of Hartmann's in 24 h from time of injury; half in the first 8 h, half over the next 16 h. Children <16 also get maintenance fluid with glucose.",
-        "Titrate to urine output: adults 0.5–1 mL/kg/h; children <30 kg 1 mL/kg/h.",
-        "Palm plus fingers of the patient ≈ 1% TBSA; don't count erythema.",
-        "WA adults (≥16) go to the State Adult Burns Service, Fiona Stanley Hospital; children to Perth Children's Hospital."
+        "Depth: epidermal = red, painful, no blisters, heals <7 days. Superficial dermal = thin-walled blisters, pink base that blanches, wet and very painful, heals <14 days without scarring. Deep dermal = mottled red/white, thick blisters, sluggish or absent blanching, reduced sensation, little ooze, 14–28 days, scars. Full thickness = white, leathery or charred, no blanching, painless.",
+        "TBSA: Lund–Browder chart (always in children, as head and leg proportions change with age); rule of nines is a rough adult guide; the patient's palm plus fingers ≈ 1%. Count only dermal and full-thickness burns, never simple erythema.",
+        "IV burn fluids: adults >20% TBSA (EMSB/RAH; some ED texts use >15%); children >10%.",
+        "Modified Parkland: 3 mL × kg × %TBSA of Hartmann's (0.9% saline if unavailable) over 24 h, timed from the injury, not arrival. Give half in the first 8 h and half over the next 16 h. Add glucose-containing maintenance fluid in children, not adults. Avoid colloid in the first 24 h.",
+        "Urine output targets: adults 0.5–1 mL/kg/h; high-voltage electrical or pigmenturia 1–2 mL/kg/h. Catheterise anyone on burn fluids.",
+        "Analgesia: intranasal fentanyl 1–2 microg/kg (children, no IV needed, repeat every 5–10 min); IV morphine 0.1–0.2 mg/kg or fentanyl 1–2 microg/kg titrated; IV ketamine 0.2–0.3 mg/kg over 10 min as an adjunct. Minor burns: paracetamol, ibuprofen (over 6 months), oxycodone 0.1–0.2 mg/kg. IM, SC and oral absorption are unreliable in major burns.",
+        "Burns are tetanus-prone wounds: give tetanus vaccine (and immunoglobulin if indicated) per the Australian Immunisation Handbook."
       ],
       approach: [
-        "Mechanism, time, first aid (type and duration), enclosed space, other trauma, tetanus, safeguarding concerns in children."
+        "Mechanism: flame, scald, contact, chemical (agent and concentration), electrical (voltage, AC/DC, lightning), bitumen, friction.",
+        "Time of injury, and the first aid given (water? how long?).",
+        "Enclosed space or smoke exposure (carbon monoxide), explosion, fall or vehicle crash: look for other injuries.",
+        "Age, comorbidities (cardiac, respiratory, renal, diabetes), pregnancy, psychiatric illness; last tetanus dose.",
+        "Social: who will do dressings, and can they get to review? Children: is the story consistent with the burn pattern and the child's development?"
       ],
       exam: [
-        "Airway (singed nasal hair, soot, hoarse voice, stridor), breathing, circulation; TBSA (Lund-Browder) and depth (blanching, sensation), circumferential burns, distal perfusion."
+        "Primary survey with C-spine care. Airway clues: facial burns, singed nasal hair, burnt lips, soot in the mouth or sputum, hoarse or changed voice (early), stridor and distress (late).",
+        "Breathing: circumferential chest burns can restrict ventilation. Circulation: shock is unusual early from the burn alone, so look for bleeding.",
+        "Disability: reduced GCS suggests carbon monoxide, head injury or other intoxication. Exposure: keep the patient warm while examining.",
+        "Burn map: Lund–Browder chart for TBSA, depth (reassess after deroofing blisters), circumferential burns, distal perfusion (capillary refill, sensation) hourly, and special areas: face, hands, feet, perineum and major joints.",
+        "Electrical: look for entry and exit wounds (scalp, hands, feet), do a full documented neurological examination, check compartments. Eyes in facial or chemical burns: fluorescein."
       ],
       investigations: [
-        "Significant burns: FBC, UEC, COHb, glucose, group and hold; ECG for electrical injury."
+        "Major burns: FBC/Hb, UEC, glucose, venous gas with carboxyhaemoglobin, group and hold, urinalysis (myoglobin or pigment), trauma imaging as indicated.",
+        "Electrical: 12-lead ECG for all. CK and serial troponin, plus 24 h cardiac monitoring, if loss of consciousness, arrest, an abnormal ECG, cardiac history or high-voltage injury."
       ],
       management: [
-        "Cool 20 min (no ice), keep warm, cling film, analgesia (IV morphine titrated), tetanus.",
-        "Major burn: two large-bore IV lines, fluids, catheter, NGT for >20% adults/>10% children, early burns unit and ETS discussion, retrieval.",
-        "Minor burns: dressing (e.g. silicone or silver per burns unit advice), review in 2–3 days; refer if not healing within about 10 days."
+        "First aid (useful up to 3 h after injury): remove hot or soaked clothing and jewellery, then cool running tap water for 20 min. Never use ice. Keep the rest of the patient warm with a warm room and blankets, because hypothermia is a major risk in children and large burns.",
+        "Hydrogels (e.g. Burn Aid) cool less effectively than water. Use them only if there is no water, for no more than 20 min, avoid large trunk areas and small children, and never on chemical burns.",
+        "Chemical: wear PPE, remove contaminated clothing, brush off powders, then irrigate with large volumes of lukewarm running water down to the floor (up to 2 h, longer for alkali) until the burning stops. Do not use water for elemental sodium, potassium or lithium, phenol or dry lime. Eyes: continuous irrigation until ophthalmology review. Call WA Poisons 13 11 26, especially for hydrofluoric acid.",
+        "Electrical: C-spine precautions, ECG, neurological examination and compartment checks. High-voltage injury needs IV fluids regardless of the visible skin burn, plus a catheter and urine output of 1–2 mL/kg/h.",
+        "Bitumen: cool with water until the bitumen is cold, leave it on, and later soften with soft paraffin.",
+        "Major burn: oxygen; two large-bore IV lines (through burnt skin if necessary); Parkland fluids; IDC; NGT if >20% (adult) or >10% (child); titrated IV opioid; elevate limbs.",
+        "Intubate early if there are airway burn signs and the patient faces a long transfer. Swelling worsens over hours, and a delayed tube may be impossible.",
+        "Before transfer: wrap loosely in cling film (not the face, not chemical burns, never tight around a limb), cover with dry linen and keep warm. Don't debride or apply silver dressings. Keep nil by mouth.",
+        "Escharotomy: consider for circumferential deep dermal or full-thickness burns with worsening distal perfusion or poor ventilation when transfer is delayed. Do it only after discussion with the burns consultant; watch for the common peroneal nerve, superficial radial nerve, ulnar nerve and the cephalic and great saphenous veins.",
+        "Minor burn kept local: clean with an antiseptic sponge, shave hair in a 2.5 cm margin (not eyebrows), deroof blisters and remove loose tissue, then reassess depth.",
+        "Epidermal burns: moisturiser 2–3 times daily, wash before reapplying, and sun protection for months.",
+        "Superficial dermal burns: silver dressing. Acticoat: wet it with water, not saline, keep it damp under Hypafix and crepe, change every 3 days. Mepilex Ag: can stay up to 7 days, but not on the perineum. Always use silver for burns contaminated by petrol, oil, sauces, radiator or dirty water. No prophylactic antibiotics.",
+        "Review minor burns within 3 days, then every 3–7 days. Discuss with the burns unit if a burn is not healing by 10–14 days.",
+        "Facial burns: eye check within 12 h, clean every 6 h, soft paraffin to raw areas, nurse sitting up at about 45°.",
+        "Admit or transfer even small burns if pain isn't controlled orally, infection needs IV antibiotics, the patient needs leg elevation and bed rest, can't manage dressings or has no support at home, or can't get to follow-up."
       ],
       redFlags: [
-        "Airway burns, >10% (child) or >20% (adult) TBSA, full thickness, face/hands/feet/genitals/major joints, circumferential, electrical or chemical, extremes of age, suspected abuse."
+        "Burns unit referral criteria (ANZBA): >10% TBSA; face, hands, feet, genitals, perineum or major joints; any full-thickness burn; circumferential burns; inhalation injury; electrical or chemical burns; associated trauma; extremes of age; significant comorbidity, pregnancy or psychiatric illness; and any burn you're not comfortable sending home.",
+        "Immediate transfer: >10% TBSA, full thickness >5%, high-risk sites, circumferential burns, inhalation injury, suspected non-accidental injury.",
+        "Suspected non-accidental injury in a child: refer and admit regardless of burn size."
       ],
       pearls: [
-        "Calculate fluids from time of injury, not arrival.",
-        "Early intubation decision for airway burns: swelling worsens over hours, making a later tube much harder.",
-        "Circumferential full-thickness burns of chest or limbs may need escharotomy."
+        "The burn is distracting. Finish the primary survey, look for other injuries and protect the C-spine after electrical injury or explosion.",
+        "Voice change is the early airway sign; stridor is late.",
+        "Scalds are deepest where clothing is thick or where liquid pools in skin folds and creases, so remove soaked clothing at once.",
+        "Burns deepen over 48–72 h, especially if they dry out or become infected. Reassess the depth at each dressing change.",
+        "Calculate fluids from the time of injury. If the patient arrives 3 h late, the first half of the 24-h volume is due over the next 5 h.",
+        "Deep dermal and full-thickness burns need burns unit input before you choose a dressing: cling film if transferring, silver if they agree to outpatient review."
       ],
       kalbarri: [
-        "Campfire and BBQ burns are common. Telehealth photos to the burns unit help decide on transfer."
+        "Common local patterns: campfire coals (children stepping on coals buried in sand), BBQ and hot-oil burns, motorbike exhaust contact burns, sunburn in visitors, plus chemical burns from farm chemicals and pool chlorine.",
+        "Keep ready: cling film, Lund–Browder charts, an intranasal fentanyl atomiser, warm blankets and a heater, Acticoat or Mepilex Ag, Hypafix and crepe.",
+        "Road transfer to Geraldton takes about 2 h, so plan analgesia, fluids and warming for the whole trip, not just the first hour."
+      ],
+      referral: [
+        "Locally: Kalbarri Health Centre, 5 Kaiber St, 24-hour emergency care, (08) 9937 0100. Use the WACHS Emergency Telehealth Service (ETS) early. It gives country sites 24/7 video access to specialist emergency clinicians for airway, fluid and transfer decisions.",
+        "Adults (16 and over): State Adult Burns Service, Fiona Stanley Hospital. Phone the FSH Helpdesk on (08) 6152 2222 and ask for the Burns Registrar. If unavailable, the Burns Clinical Nurse Consultant is on (08) 6152 7611, 7:30am–4pm weekdays. The walk-in outpatient clinic runs 10–11am Monday to Friday for non-urgent follow-up.",
+        "Children (under 16): Perth Children's Hospital Burns Service, (08) 6456 2222. In hours ask for the Burns CNC or on-call Burns Registrar; after hours ask for the on-call Burns Registrar or Consultant. Then complete an e-referral for outpatient follow-up. The walk-in burns clinic runs Monday to Friday at 10am.",
+        "After hours or emergency: call the burns registrar via the switchboards above (24/7) and connect to ETS. For retrieval, RFDS Western Operations is on 1800 625 800 (24/7); the WACHS Command Centre coordinates interhospital transfers with RFDS and St John Ambulance. Life-threatening emergencies: 000.",
+        "Regional: Geraldton Health Campus, 24-hour ED, switchboard (08) 9956 2222. For stabilisation or admission when the burns unit agrees regional care is appropriate (e.g. pain control, IV antibiotics, dressings).",
+        "Chemical burns, including hydrofluoric acid: WA Poisons Information Centre, 13 11 26 (24 h).",
+        "With consent, send photos via a secure clinical channel. They help the burns registrar decide between transfer, telehealth and outpatient review.",
+        "Follow-up locally: GP or practice nurse dressings every 3–7 days, telehealth review with the burns unit, and the Patient Assisted Travel Scheme (PATS) for trips to Perth clinics."
       ],
       procedures: [],
       sources: [
-        { title: "NSW ACI/EMSB – Early management of severe burns", url: "https://aci.health.nsw.gov.au/__data/assets/pdf_file/0012/250023/Early-Management.pdf" },
-        { title: "ANZBA – Initial management of severe burns", url: "https://dev.metronorth.health.qld.gov.au/rbwh/wp-content/uploads/sites/2/2017/06/anzba-initial-severe.pdf" },
+        { title: "LearnEM – ABCDs of Emergency Medicine, Ch 26: Emergency Management of Burns (2021) – provided" },
+        { title: "LearnEM – Clinical Management Summary: Management of Burns (2020) – provided" },
+        { title: "CALHN Royal Adelaide Hospital Burns Unit – First aid and emergency management of adult burns, 2023 Practice Guidelines (EMSB-consistent) – provided", url: "https://rah.sa.gov.au/health-professionals/clinical-services/surgical/burns-surgery" },
+        { title: "Fiona Stanley Hospital – State Adult Burns Service referral", url: "https://fionastanley.health.wa.gov.au/For-health-professionals/Refer-a-patient/Service-specific-referrals/State-Adult-Burns-Service-referrals" },
+        { title: "Perth Children's Hospital – Burns Service", url: "https://www.pch.health.wa.gov.au/Our-services/Burns" },
         { title: "PCH ED guideline – Burns", url: "https://pch.health.wa.gov.au/For-health-professionals/Emergency-Department-Guidelines/Burns" },
-        { title: "Fiona Stanley Hospital – State Adult Burns Service referrals", url: "https://fionastanley.health.wa.gov.au/For-health-professionals/Refer-a-patient/Service-specific-referrals/State-Adult-Burns-Service-referrals" }
+        { title: "WACHS – Emergency Telehealth Service", url: "https://www.wacountry.health.wa.gov.au/Our-patients/Telehealth/Emergency-Telehealth-Service" },
+        { title: "WACHS Command Centre – Acute Patient Transfer Coordination", url: "https://wacountry.health.wa.gov.au/Our-services/Command-Centre/Acute-Patient-Transfer-Coordination" },
+        { title: "RFDS Western Operations – Transporting Your Patient", url: "https://www.flyingdoctor.org.au/assets/files/Transporting_Your_Patient_2nd_Ed_RFDS_Western_Operations_2015_with_Bookmarks.pdf" },
+        { title: "ANZBA – Emergency Management of Severe Burns (EMSB) course", url: "https://anzba.org.au/care/emsb/" }
       ]
     },
 

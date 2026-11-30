@@ -887,6 +887,7 @@
           section("Clinical pearls", it.pearls, "pearls") +
           section("Kalbarri / rural context", it.kalbarri, "local") +
         "</div>" +
+        section("Referral & retrieval – Kalbarri, including after hours", it.referral, "local referral") +
         '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(it.sources) + "</ul></div>" +
         '<p class="edu-muted">Educational summary, not a protocol. Check doses, thresholds and local WACHS policy, and get senior/ETS advice for unwell patients.</p>' +
       "</div>";
@@ -940,6 +941,7 @@
       listText("Red flags", it.redFlags),
       listText("Clinical pearls", it.pearls),
       listText("Kalbarri / rural context", it.kalbarri),
+      listText("Referral & retrieval – Kalbarri", it.referral),
       listText("Sources", (it.sources || []).map(function (s) { return s.title + (s.url ? " – " + s.url : ""); }))
     ].filter(Boolean).join("\n\n");
   }
