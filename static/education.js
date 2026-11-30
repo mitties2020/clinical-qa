@@ -854,10 +854,10 @@
     try { const r = parseFloat(localStorage.getItem(RATE_KEY)); return VIDEO_RATES.indexOf(r) >= 0 ? r : 1; } catch (e) { return 1; }
   }
   function rateLabel(r) { return String(r).replace(".5", "½") + "×"; }
-  function localVideo(v) {
+  function localVideo(v, attrs, tools) {
     const rate = savedRate();
     const poster = v.poster && MEDIA_NAME.test(v.poster) ? ' poster="' + MEDIA_BASE + esc(v.poster) + '"' : "";
-    return '<figure class="edu-video edu-video-local">' +
+    return '<figure class="edu-video edu-video-local"' + (attrs || "") + ">" +
       '<video class="edu-local-video" controls preload="metadata" playsinline controlslist="nodownload" data-rate="' + rate + '"' + poster + '>' +
         '<source src="' + MEDIA_BASE + esc(v.src) + '" type="video/mp4">' +
       "</video>" +
@@ -869,7 +869,27 @@
       '<figcaption><strong>' + esc(v.title) + "</strong>" +
         '<span class="edu-muted">' + esc(v.channel || "") + (v.duration ? " · " + esc(v.duration) : "") + "</span>" +
         (v.note ? '<span class="edu-video-note">' + esc(v.note) + "</span>" : "") +
-      "</figcaption></figure>";
+      "</figcaption>" + (tools || "") + "</figure>";
+  }
+  function fmtTime(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(sec).padStart(2, "0");
+  }
+  function closeBigVideo() {
+    const fig = document.querySelector(".edu-video.is-big");
+    if (fig) {
+      fig.classList.remove("is-big");
+      const b = fig.querySelector('[data-action="video-enlarge"]');
+      if (b) { b.textContent = "⤢ Enlarge"; b.setAttribute("aria-pressed", "false"); }
+    }
+    const bd = document.getElementById("eduVideoBackdrop");
+    if (bd) bd.remove();
+    document.documentElement.classList.remove("edu-video-lock");
+  }
+  if (!window.__vividBigHook) {
+    window.__vividBigHook = true;
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.querySelector(".edu-video.is-big")) closeBigVideo(); });
   }
   function applyRate(video) {
     const r = parseFloat(video.getAttribute("data-rate")) || 1;
@@ -881,13 +901,39 @@
     document.addEventListener("play", function (e) { if (e.target && e.target.classList && e.target.classList.contains("edu-local-video")) applyRate(e.target); }, true);
   }
   function lectureCount(kind, id) { return lectureList(kind, id).length; }
+  function videoKey(v) { return String(v.id || v.src || "").replace(/[^A-Za-z0-9_-]/g, "_"); }
+  function draftKey(kind, id, v) { return "vivid_vnote_" + kind + "_" + id + "_" + videoKey(v); }
+  function readDraft(key) { try { return localStorage.getItem(key) || ""; } catch (e) { return ""; } }
+  function videoTools(kind, id, v) {
+    const key = draftKey(kind, id, v);
+    const draft = readDraft(key);
+    return '<div class="edu-video-tools">' +
+        '<button type="button" class="edu-btn small" data-action="video-enlarge" aria-pressed="false" title="Enlarge video">⤢ Enlarge</button>' +
+        '<button type="button" class="edu-btn small" data-action="video-notes" aria-expanded="' + (draft ? "true" : "false") + '">✎ Notes' + (draft ? " •" : "") + "</button>" +
+      "</div>" +
+      '<div class="edu-vnotes"' + (draft ? "" : " hidden") + ">" +
+        '<label class="edu-vnotes-label" for="vn_' + esc(key) + '">Notes on “' + esc(v.title) + '”</label>' +
+        '<textarea id="vn_' + esc(key) + '" class="edu-vnotes-text" data-draft="' + esc(key) + '" rows="6" placeholder="Key points, doses, things to look up… (drafts save automatically)">' + esc(draft) + "</textarea>" +
+        '<div class="edu-vnotes-actions">' +
+          (v.src ? '<button type="button" class="edu-btn small" data-action="video-stamp" title="Insert the current video time">⏱ Time</button>' : "") +
+          '<button type="button" class="edu-btn small primary" data-action="video-note-save">Save to study notes</button>' +
+          '<span class="edu-muted edu-vnotes-status" aria-live="polite"></span>' +
+        "</div>" +
+      "</div>";
+  }
   function lectureSection(kind, id) {
     const list = lectureList(kind, id);
     if (!list.length) return "";
-    return '<section class="edu-lectures" aria-label="Lecture videos"><h4>Watch' + (list.length > 1 ? " · " + list.length + " lectures" : "") + "</h4>" +
-      '<div class="edu-video-grid">' + list.map(function (v) {
-        if (v.src) return localVideo(v);
-        return '<figure class="edu-video">' +
+    return '<section class="edu-lectures" aria-label="Lecture videos"><h4>Watch' + (list.length > 1 ? " · " + list.length + " videos" : "") + "</h4>" +
+      '<div class="edu-video-grid">' + list.map(function (v, i) {
+        const groupHead = v.group && (i === 0 || list[i - 1].group !== v.group) ? '<h5 class="edu-video-group">' + esc(v.group) + "</h5>" : "";
+        return groupHead + videoFigure(kind, id, v);
+      }).join("") + "</div></section>";
+  }
+  function videoFigure(kind, id, v) {
+        const attrs = ' data-kind="' + esc(kind) + '" data-item="' + esc(id) + '" data-vkey="' + esc(videoKey(v)) + '" data-vtitle="' + esc(v.title) + '"';
+        if (v.src) return localVideo(v, attrs, videoTools(kind, id, v));
+        return '<figure class="edu-video"' + attrs + ">" +
           '<button type="button" class="edu-video-frame" data-action="play-video" data-vid="' + esc(v.id) + '" data-title="' + esc(v.title) + '" aria-label="Play: ' + esc(v.title) + '">' +
             '<span class="edu-thumb" style="background-image:url(https://i.ytimg.com/vi/' + esc(v.id) + '/hqdefault.jpg)"></span>' +
             '<span class="edu-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg></span>' +
@@ -895,11 +941,11 @@
           '<figcaption><strong>' + esc(v.title) + '</strong><span class="edu-muted">' + esc(v.channel || "") + "</span>" +
             (v.note ? '<span class="edu-video-note">' + esc(v.note) + "</span>" : "") +
             '<a href="https://www.youtube.com/watch?v=' + esc(v.id) + '" target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>' +
-          "</figcaption></figure>";
-      }).join("") + "</div></section>";
+          "</figcaption>" + videoTools(kind, id, v) + "</figure>";
   }
 
   function renderPresDetail(host, data) {
+    closeBigVideo();
     const it = data.items.find(function (x) { return x.id === presOpenId; });
     if (!it) { presOpenId = null; renderPresLibrary(); return; }
     host.innerHTML =
@@ -930,6 +976,7 @@
   }
 
   function renderProcDetail(host, procs) {
+    closeBigVideo();
     const p = procs.items.find(function (x) { return x.id === procOpenId; });
     if (!p) { procOpenId = null; renderPresLibrary(); return; }
     host.innerHTML =
@@ -1229,6 +1276,73 @@
       state.links = state.links.filter(function (l) { return l.id !== btn.getAttribute("data-id"); });
       save(); renderResources();
     },
+    "video-enlarge": function (btn) {
+      const fig = btn.closest(".edu-video");
+      if (!fig) return;
+      if (fig.classList.contains("is-big")) { closeBigVideo(); return; }
+      closeBigVideo();
+      const bd = document.createElement("div");
+      bd.id = "eduVideoBackdrop"; bd.className = "edu-video-backdrop";
+      bd.addEventListener("click", closeBigVideo);
+      document.body.appendChild(bd);
+      fig.classList.add("is-big");
+      document.documentElement.classList.add("edu-video-lock");
+      btn.textContent = "✕ Close"; btn.setAttribute("aria-pressed", "true");
+    },
+    "video-notes": function (btn) {
+      const fig = btn.closest(".edu-video");
+      const panel = fig && fig.querySelector(".edu-vnotes");
+      if (!panel) return;
+      const open = panel.hasAttribute("hidden");
+      if (open) panel.removeAttribute("hidden"); else panel.setAttribute("hidden", "");
+      fig.classList.toggle("notes-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) { const ta = panel.querySelector("textarea"); if (ta) ta.focus(); }
+    },
+    "video-stamp": function (btn) {
+      const fig = btn.closest(".edu-video");
+      const video = fig && fig.querySelector("video");
+      const ta = fig && fig.querySelector(".edu-vnotes-text");
+      if (!video || !ta) return;
+      const stamp = "[" + fmtTime(video.currentTime) + "] ";
+      const pos = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+      const before = ta.value.slice(0, pos), after = ta.value.slice(pos);
+      const lead = before && !/\n$/.test(before) ? "\n" : "";
+      ta.value = before + lead + stamp + after;
+      ta.focus();
+      const caret = (before + lead + stamp).length;
+      ta.setSelectionRange(caret, caret);
+      try { localStorage.setItem(ta.getAttribute("data-draft"), ta.value); } catch (e) { /* storage unavailable */ }
+    },
+    "video-note-save": function (btn) {
+      const fig = btn.closest(".edu-video");
+      const ta = fig && fig.querySelector(".edu-vnotes-text");
+      const status = fig && fig.querySelector(".edu-vnotes-status");
+      if (!ta) return;
+      const text = ta.value.trim();
+      if (!text) { if (status) status.textContent = "Write something first."; ta.focus(); return; }
+      const kind = fig.getAttribute("data-kind"), itemId = fig.getAttribute("data-item");
+      const source = kind + ":" + itemId;
+      const data = kind === "procedures" ? procData() : presData();
+      const it = data && data.items.find(function (x) { return x.id === itemId; });
+      const title = it ? it.title : itemId;
+      const now = new Date();
+      const iso = now.toISOString();
+      const entry = "▶ " + (fig.getAttribute("data-vtitle") || "Lecture") + " — " + now.toLocaleDateString() + "\n" + text;
+      let note = state.notes.find(function (n) { return n.source === source; });
+      if (note) {
+        note.body = (note.body ? note.body.replace(/\s+$/, "") + "\n\n" : "") + entry;
+        note.updated = iso;
+      } else {
+        note = { id: uid(), topic: title + " – lecture notes", tags: "lecture notes, " + (kind === "procedures" ? "procedure" : "presentation") + (it && it.category ? ", " + it.category : ""), body: entry, source: source, created: iso, updated: iso };
+        state.notes.push(note);
+      }
+      save(); renderNotes();
+      ta.value = "";
+      try { localStorage.removeItem(ta.getAttribute("data-draft")); } catch (e) { /* storage unavailable */ }
+      const nb = fig.querySelector('[data-action="video-notes"]'); if (nb) nb.textContent = "✎ Notes";
+      if (status) status.textContent = "Saved to study notes under “" + note.topic + "” ✓";
+    },
     "video-speed": function (btn) {
       const r = parseFloat(btn.getAttribute("data-rate"));
       if (VIDEO_RATES.indexOf(r) < 0) return;
@@ -1405,6 +1519,12 @@
   }
 
   function onInput(event) {
+    if (event.target.classList && event.target.classList.contains("edu-vnotes-text")) {
+      const ta = event.target;
+      try { if (ta.value) localStorage.setItem(ta.getAttribute("data-draft"), ta.value); else localStorage.removeItem(ta.getAttribute("data-draft")); } catch (e) { /* storage unavailable */ }
+      const st = ta.closest(".edu-vnotes").querySelector(".edu-vnotes-status"); if (st) st.textContent = ta.value ? "Draft saved" : "";
+      return;
+    }
     if (event.target.id === "eduNoteSearch") {
       noteSearch = event.target.value;
       renderNotesList();

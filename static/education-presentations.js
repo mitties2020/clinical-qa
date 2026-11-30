@@ -1408,7 +1408,10 @@ window.VIVID_PRESENTATIONS = {
         "Definitive melanoma margins by Breslow (Cancer Council): in situ 5–10 mm; ≤1 mm 1 cm; 1–2 mm 1–2 cm; >2 mm 2 cm.",
         "Dermoscopy improves diagnostic accuracy; use a structured method (e.g. chaos and clues, 3-point checklist).",
         "Nodular melanomas often break the ABCD rules: use EFG (elevated, firm, growing over >1 month).",
-        "Punch or shave biopsy is appropriate to confirm many suspected BCCs and SCCs before definitive treatment."
+        "Punch or shave biopsy is appropriate to confirm many suspected BCCs and SCCs before definitive treatment.",
+        "Choosing a biopsy: a 2–3 mm punch or a shave biopsy for suspected BCC or SCC; a 3–4 mm punch for a rash; a complete 2 mm-margin excision for anything that might be melanoma (MJA 2020).",
+        "Keratinocyte cancer margins (commonly used, per Cancer Council guidance): small, well-defined primary BCC 2–3 mm; low-risk SCC about 4 mm; high-risk SCC (large, poorly differentiated, perineural, high-risk site, immunosuppressed) 6 mm or more, or refer. Ill-defined, morphoeic or recurrent BCC and central-face lesions are best referred (Mohs or plastics).",
+        "Know your lesions: nodular BCC = pearly papule with arborising vessels; superficial BCC = pink scaly patch with a thready edge (eczema mimic); morphoeic BCC = scar-like plaque. AK = rough scale on sun-damaged skin; IEC/Bowen's = well-defined red scaly plaque; SCC = tender, keratotic, growing nodule; keratoacanthoma = rapid crater with a keratin plug (treat as SCC). Benign mimics: seborrhoeic keratosis (stuck-on, milia-like cysts), dermatofibroma (firm, dimples, central white patch), solar lentigo."
       ],
       approach: [
         "New or changing lesion, bleeding, itch, personal/family melanoma history, multiple or atypical naevi, immunosuppression, sun exposure history."
@@ -1436,7 +1439,9 @@ window.VIVID_PRESENTATIONS = {
       procedures: ["excision", "punch-biopsy", "shave-biopsy", "cryotherapy"],
       sources: [
         { title: "Cancer Council – Melanoma clinical practice guidelines", url: "https://cancer.org.au/clinical-guidelines/skin-cancer/melanoma" },
-        { title: "Cancer Council – Keratinocyte cancer guidelines", url: "https://cancer.org.au/clinical-guidelines/skin-cancer/keratinocyte-cancer" }
+        { title: "Cancer Council – Keratinocyte cancer guidelines", url: "https://cancer.org.au/clinical-guidelines/skin-cancer/keratinocyte-cancer" },
+        { title: "MJA – How to perform a skin biopsy (2020)", url: "https://www.mja.com.au/journal/2020/212/4/how-perform-skin-biopsy" },
+        { title: "AJGP – Skin procedures in general practice (Dicker, 2024)", url: "https://www1.racgp.org.au/ajgp/2024/august/skin-procedures-in-general-practice" }
       ]
     },
 

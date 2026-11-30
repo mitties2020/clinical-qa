@@ -2,10 +2,11 @@
  * Vivid Medi – Education: lecture videos embedded in presentations and procedures.
  * Every video id was checked live against YouTube oEmbed (exists + embedding allowed) on 2026-11-30.
  * Fields: id (YouTube video id), title, channel, note (why it's worth watching).
+ * Optional group: shows the videos under sub-headings.
  * Self-hosted entries use src/poster (files in media/education/, served only to signed-in users) and duration.
  */
 window.VIVID_LECTURES = {
-  checked: "2026-11-30",
+  checked: "2026-12-01",
   presentations: {
     "burns": [
       { src: "burns-edge.mp4", poster: "burns-edge.jpg", title: "Burn Injury", channel: "EDGE Emergency Medicine", duration: "35:56",
@@ -75,7 +76,22 @@ window.VIVID_LECTURES = {
       { id: "z8oWv-nVO6g", title: "Simple interrupted suture", channel: "Geeky Medics", note: "Clear demonstration of the core wound-closure technique." }
     ],
     "skin-check": [
-      { id: "fh7JqyxmYDw", title: "Punch Biopsy (4 mm)", channel: "Dr David Buckley", note: "GP-level punch biopsy under local anaesthetic, with closure." }
+      { group: "Overview & management", id: "Xd1DbcYuvv4", title: "An Approach to Skin Cancer: Work-up and Management", channel: "UBC Plastic Surgery", note: "BCC, SCC and melanoma: features, risk factors, work-up and surgical margins in one lecture. Start here." },
+      { group: "Overview & management", id: "7pbRHaSr50s", title: "Melanoma and sarcoma (GP webinar)", channel: "CESPHN (Sydney PHN)", note: "Australian GP webinar: clinical assessment, biopsy, treatment, prognosis and shared care." },
+      { group: "Overview & management", id: "1hJ4l3mccm8", title: "Melanoma, SCC & BCC explained", channel: "National Skin Cancer Centres (Dr Terry Harvey)", note: "Short Australian overview of how the three main skin cancers look and behave." },
+      { group: "Overview & management", id: "q4OAC_-RpzE", title: "What do suspicious lesions look like?", channel: "National Skin Cancer Centres (Dr Hamilton Ayres)", note: "Quick visual refresher on which spots need a closer look." },
+      { group: "Melanoma", id: "jvz6hrYqSJY", title: "Dermoscopy Made Simple – Clues to Melanoma", channel: "Dr Ian McColl", note: "Australian GP dermoscopy series: the clues that should push you to excise." },
+      { group: "Melanoma", id: "arKn21yxMQ0", title: "Melanoma in situ – the birth of melanoma", channel: "HEINE · Fit for Dermoscopy (Prof Blum)", note: "Subtle early melanoma, alarm signs and when to excise." },
+      { group: "BCC", id: "ibybqKzOz54", title: "Dermoscopy of basal cell carcinoma", channel: "HealthCert (Prof Giuseppe Argenziano)", note: "Diagnosing BCC subtypes with dermoscopy, and how that guides management." },
+      { group: "BCC", id: "PDQUXmR7nd8", title: "Dermoscopy Made Simple – BCC", channel: "Dr Ian McColl", note: "Non-pigmented and lightly pigmented BCCs: vessels, leaf-like and spoke-wheel structures." },
+      { group: "BCC", id: "ssibkSvi3so", title: "What is superficial BCC?", channel: "Dr Finbar (skin cancer GP)", note: "The pink scaly patch that looks like eczema: recognition, mimics and treatment options." },
+      { group: "SCC, keratoacanthoma & benign mimics", id: "7i9PMVnBpI4", title: "Keratoacanthoma and squamous cell carcinoma", channel: "HEINE · Fit for Dermoscopy (Prof Blum)", note: "Keratin, hairpin vessels and white circles: telling KA and SCC apart from benign lesions." },
+      { group: "SCC, keratoacanthoma & benign mimics", id: "TRepqqrg65U", title: "Benign non-melanocytic lesions (SK, LPLK, dermatofibroma…)", channel: "HEINE · Fit for Dermoscopy (Prof Blum)", note: "The common benign lesions that look worrying, so you can avoid unnecessary excisions." },
+      { group: "SCC, keratoacanthoma & benign mimics", id: "47ervyPDOOk", title: "Dermoscopy Made Simple – Dermatofibroma", channel: "Dr Ian McColl", note: "Central white patch and peripheral network; the dimple sign." },
+      { group: "Dermoscopy masterclass", id: "Ly-e3IIwnes", title: "Dermoscopy Master Class", channel: "VisualDx (Dr Trilokraj Tejasvi)", note: "Longer webinar: melanoma features, benign vs malignant solitary lesions." },
+      { group: "Biopsy", id: "fh7JqyxmYDw", title: "Punch Biopsy (4 mm)", channel: "Dr David Buckley", note: "GP-level punch biopsy under local anaesthetic, with closure." },
+      { group: "Biopsy", id: "R0yvX-ty9VM", title: "Scoop shave skin biopsy", channel: "American Family Physician", note: "Saucerisation technique for raised or flat lesions." },
+      { group: "Biopsy", id: "vu5CZWd5dsw", title: "Elliptical excision of a skin lesion", channel: "TeachMeSurgery", note: "Marking margins, the 3:1 ellipse, excision and closure." }
     ],
     "cellulitis": [
       { id: "7tt-KZTUH4A", title: "Incision and Drainage of Cutaneous Abscesses", channel: "Core EM", note: "When cellulitis has a drainable collection." }
@@ -105,7 +121,19 @@ window.VIVID_LECTURES = {
       { id: "z8oWv-nVO6g", title: "Simple interrupted suture", channel: "Geeky Medics", note: "Technique and instrument tie." }
     ],
     "punch-biopsy": [
-      { id: "fh7JqyxmYDw", title: "Punch Biopsy (4 mm)", channel: "Dr David Buckley", note: "Local anaesthetic, biopsy and closure." }
+      { id: "fh7JqyxmYDw", title: "Punch Biopsy (4 mm)", channel: "Dr David Buckley", note: "Local anaesthetic, biopsy and closure." },
+      { id: "EogpSfUUlyA", title: "Punch Biopsy", channel: "St John's Derm Academy", note: "Evidence-based step-by-step technique from a dermatology teaching unit." }
+    ],
+    "shave-biopsy": [
+      { id: "11ydp_yWZ0M", title: "Shave Biopsy", channel: "St John's Derm Academy", note: "Step-by-step shave technique and haemostasis." },
+      { id: "R0yvX-ty9VM", title: "Scoop shave skin biopsy (long version)", channel: "American Family Physician", note: "Deeper saucerisation, useful for flat or pigmented lesions where full depth matters." }
+    ],
+    "excision": [
+      { id: "vu5CZWd5dsw", title: "Elliptical excision of a skin lesion", channel: "TeachMeSurgery", note: "Marking margins, the 3:1 ellipse, excision and layered closure." },
+      { id: "Xd1DbcYuvv4", title: "An Approach to Skin Cancer: Work-up and Management", channel: "UBC Plastic Surgery", note: "Choosing margins for BCC, SCC and melanoma before you cut." }
+    ],
+    "cryotherapy": [
+      { id: "7E4j6tWb4sc", title: "Liquid nitrogen cryotherapy for actinic keratosis", channel: "Auburn Medical Group", note: "Spray technique, freeze time and halo for an AK." }
     ],
     "abscess": [
       { id: "7tt-KZTUH4A", title: "Incision and Drainage of Cutaneous Abscesses", channel: "Core EM", note: "Brief practical I&D." }
