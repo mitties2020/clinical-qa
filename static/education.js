@@ -2,12 +2,18 @@
  * Vivid Medi – Education tab (learning hub)
  * Renders into <div id="education-tab">. Self-contained: no server calls.
  * Data is stored in this browser only (localStorage key below); use Export to back up.
+ * Certificate files are stored in this browser's IndexedDB (CERT_DB below); metadata stays in localStorage.
  * The case logbook is for DE-IDENTIFIED learning records only.
  */
 (function () {
   "use strict";
 
   const STORAGE_KEY = "vivid_education_v1";
+  const CERT_DB = "vivid_education_files";
+  const CERT_STORE = "files";
+  const CERT_MAX_BYTES = 50 * 1024 * 1024; // per file
+  // Types that are safe to preview in a new tab. Everything else (incl. HTML/SVG) is download-only.
+  const CERT_PREVIEW_TYPES = /^(application\/pdf|image\/(png|jpe?g|gif|webp|bmp|avif)|text\/plain)$/i;
   const STATUSES = ["Not started", "Planned", "In progress", "Complete", "RPL applied", "RPL granted"];
   const DONE_STATUSES = ["Complete", "RPL granted"];
 
@@ -101,6 +107,7 @@
     { id: "training", label: "ACRRM Tracker" },
     { id: "logbook", label: "Case Logbook" },
     { id: "courses", label: "Courses" },
+    { id: "certificates", label: "Certificates" },
     { id: "notes", label: "Study Notes" },
     { id: "resources", label: "Resources" }
   ];
@@ -117,6 +124,7 @@
   let libMode = "presentations";
   let procOpenId = null;
   let procCategory = "all";
+  let pendingCertFiles = [];
 
   function presData() {
     const d = window.VIVID_PRESENTATIONS;
@@ -182,7 +190,8 @@
       courses: DEFAULT_COURSES.map(function (c) { return { id: uid(), name: c.name, note: c.note, status: "Not started", date: "", cost: "", funding: "" }; }),
       milestones: DEFAULT_MILESTONES.map(function (m) { return { id: uid(), date: m.date, label: m.label }; }),
       notes: [],
-      links: []
+      links: [],
+      certificates: []
     };
   }
   function normalise(data) {
@@ -195,7 +204,8 @@
       courses: Array.isArray(data.courses) ? data.courses : base.courses,
       milestones: Array.isArray(data.milestones) ? data.milestones : base.milestones,
       notes: Array.isArray(data.notes) ? data.notes : [],
-      links: Array.isArray(data.links) ? data.links : []
+      links: Array.isArray(data.links) ? data.links : [],
+      certificates: Array.isArray(data.certificates) ? data.certificates : []
     };
   }
   function load() {
@@ -248,6 +258,7 @@
     renderTraining();
     renderLogbook();
     renderCourses();
+    renderCertificates();
     renderNotes();
     renderResources();
   }
@@ -380,7 +391,7 @@
   function renderCourses() {
     const el = root.querySelector("#edu-courses");
     el.innerHTML =
-      '<div class="edu-card"><h3>Courses &amp; certificates</h3>' +
+      '<div class="edu-card"><h3>Courses</h3>' +
       '<p class="edu-muted">Track dates, costs and who is paying (practice, Rural Health West grant, PD allowance, self).</p>' +
       (state.courses.length ? state.courses.map(function (c) {
         return '<div class="edu-row"><div><div class="edu-row-title">' + esc(c.name) + "</div>" + (c.note ? '<div class="edu-row-sub">' + esc(c.note) + "</div>" : "") +
@@ -390,10 +401,195 @@
           "</div>" +
           '<input class="edu-note-input" type="text" value="' + esc(c.funding || "") + '" placeholder="Funding / reimbursement" data-field="course-funding" data-id="' + esc(c.id) + '"></div>' +
           '<div style="display:grid;gap:6px;justify-items:end"><select class="edu-status" data-field="course-status" data-id="' + esc(c.id) + '" aria-label="Status for ' + esc(c.name) + '">' + statusOptions(c.status || "Not started") + "</select>" +
+          '<button class="edu-btn small" type="button" data-action="course-cert" data-id="' + esc(c.id) + '">Add certificate</button>' +
           '<button class="edu-btn small danger" type="button" data-action="delete-course" data-id="' + esc(c.id) + '">Remove</button></div></div>';
       }).join("") : '<div class="edu-empty">No courses yet.</div>') +
       '<div class="edu-form edu-form-2" style="margin-top:8px"><input type="text" id="eduCourseName" placeholder="Add a course (e.g. APLS, EMST)"><button class="edu-btn primary" type="button" data-action="add-course">Add course</button></div>' +
       "</div>";
+  }
+
+  // ---------- certificate file storage (IndexedDB) ----------
+  let certDbPromise = null;
+  function certDb() {
+    if (certDbPromise) return certDbPromise;
+    certDbPromise = new Promise(function (resolve, reject) {
+      if (!window.indexedDB) { reject(new Error("IndexedDB unavailable")); return; }
+      const req = window.indexedDB.open(CERT_DB, 1);
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains(CERT_STORE)) req.result.createObjectStore(CERT_STORE);
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+    certDbPromise.catch(function () { certDbPromise = null; });
+    return certDbPromise;
+  }
+  function certTx(mode, fn) {
+    return certDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        const tx = db.transaction(CERT_STORE, mode);
+        const store = tx.objectStore(CERT_STORE);
+        let result;
+        Promise.resolve(fn(store)).then(function (r) { result = r; });
+        tx.oncomplete = function () { resolve(result); };
+        tx.onerror = function () { reject(tx.error); };
+        tx.onabort = function () { reject(tx.error || new Error("Transaction aborted")); };
+      });
+    });
+  }
+  function certPutFiles(entries) { // entries: [{id, blob}]
+    return certTx("readwrite", function (store) { entries.forEach(function (e) { store.put(e.blob, e.id); }); });
+  }
+  function certGetFile(id) {
+    return certTx("readonly", function (store) {
+      return new Promise(function (resolve) {
+        const r = store.get(id);
+        r.onsuccess = function () { resolve(r.result || null); };
+        r.onerror = function () { resolve(null); };
+      });
+    });
+  }
+  function certDeleteFiles(ids) {
+    if (!ids.length) return Promise.resolve();
+    return certTx("readwrite", function (store) { ids.forEach(function (id) { store.delete(id); }); });
+  }
+  function formatBytes(n) {
+    if (!n && n !== 0) return "";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(0) + " KB";
+    return (n / (1024 * 1024)).toFixed(1) + " MB";
+  }
+  function fileIcon(name, type) {
+    const ext = (String(name).split(".").pop() || "").toLowerCase();
+    if (/^image\//.test(type) || ["png", "jpg", "jpeg", "heic", "heif", "gif", "webp", "bmp", "tif", "tiff"].indexOf(ext) !== -1) return "🖼";
+    if (type === "application/pdf" || ext === "pdf") return "📄";
+    return "📎";
+  }
+
+  function renderCertificates() {
+    const el = root.querySelector("#edu-certificates");
+    const courseNames = state.courses.map(function (c) { return c.name; }).filter(Boolean);
+    el.innerHTML =
+      '<div class="edu-grid">' +
+        '<div class="edu-card"><h3>Add a certificate</h3>' +
+          '<div class="edu-form">' +
+            '<label class="edu-label" for="eduCertName">Course name</label>' +
+            '<input type="text" id="eduCertName" list="eduCertCourseList" placeholder="e.g. ALS2, APLS, EMST, REST" autocomplete="off">' +
+            '<datalist id="eduCertCourseList">' + courseNames.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join("") + "</datalist>" +
+            '<div class="edu-form-2">' +
+              '<div><label class="edu-label" for="eduCertDate">Date completed (optional)</label><input type="date" id="eduCertDate"></div>' +
+              '<div><label class="edu-label" for="eduCertProvider">Provider (optional)</label><input type="text" id="eduCertProvider" placeholder="e.g. ALSA, ACRRM"></div>' +
+            "</div>" +
+            '<label class="edu-dropzone" id="eduCertDrop" for="eduCertFiles" tabindex="0">' +
+              '<input type="file" id="eduCertFiles" multiple class="edu-visually-hidden">' +
+              '<span class="edu-drop-icon" aria-hidden="true">⬆</span>' +
+              "<strong>Drag &amp; drop files here</strong>" +
+              '<span class="edu-muted">or <span class="edu-drop-link">browse</span> to choose. PDF, images (incl. HEIC), Word, any file type, up to 50 MB each.</span>' +
+            "</label>" +
+            '<div id="eduCertPending"></div>' +
+            '<button class="edu-btn primary" type="button" data-action="save-cert">Save certificate</button>' +
+            '<div class="edu-muted" id="eduCertMsg" role="status"></div>' +
+          "</div>" +
+          '<p class="edu-muted">Files are saved in this browser on this device. Use <strong>Export backup</strong> to keep a copy or move them to another device.</p>' +
+        "</div>" +
+        '<div class="edu-card"><h3>Saved certificates (' + state.certificates.length + ")</h3>" +
+          '<div id="eduCertList"></div>' +
+        "</div>" +
+      "</div>";
+    renderCertPending();
+    renderCertList();
+  }
+
+  function renderCertPending() {
+    const el = root.querySelector("#eduCertPending");
+    if (!el) return;
+    el.innerHTML = pendingCertFiles.length
+      ? '<div class="edu-file-list">' + pendingCertFiles.map(function (f, i) {
+          return '<div class="edu-file"><span class="edu-file-name">' + fileIcon(f.name, f.type) + " " + esc(f.name) + '</span><span class="edu-muted">' + formatBytes(f.size) + "</span>" +
+            '<button class="edu-btn small danger" type="button" data-action="cert-remove-pending" data-index="' + i + '" aria-label="Remove ' + esc(f.name) + '">×</button></div>';
+        }).join("") + "</div>"
+      : "";
+  }
+
+  function renderCertList() {
+    const el = root.querySelector("#eduCertList");
+    if (!el) return;
+    const items = state.certificates.slice().sort(function (a, b) {
+      return String(b.date || b.created || "").localeCompare(String(a.date || a.created || ""));
+    });
+    el.innerHTML = items.length ? items.map(function (c) {
+      const meta = [c.date ? formatDate(c.date) : "", c.provider || ""].filter(Boolean).join(" · ");
+      return '<div class="edu-item">' +
+        '<div class="edu-item-top"><div style="flex:1;min-width:0">' +
+          '<input class="edu-cert-title" type="text" value="' + esc(c.name) + '" data-field="cert-name" data-id="' + esc(c.id) + '" aria-label="Course name">' +
+          (meta ? '<div class="edu-row-sub">' + esc(meta) + "</div>" : "") +
+        "</div>" +
+        '<button class="edu-btn small danger" type="button" data-action="delete-cert" data-id="' + esc(c.id) + '" aria-label="Delete certificate">Delete</button></div>' +
+        '<div class="edu-file-list">' + (c.files || []).map(function (f) {
+          const canView = CERT_PREVIEW_TYPES.test(f.type || "");
+          return '<div class="edu-file"><span class="edu-file-name">' + fileIcon(f.name, f.type) + " " + esc(f.name) + '</span><span class="edu-muted">' + formatBytes(f.size) + "</span>" +
+            '<span class="edu-file-actions">' +
+              (canView ? '<button class="edu-btn small" type="button" data-action="cert-open" data-id="' + esc(c.id) + '" data-file="' + esc(f.id) + '">View</button>' : "") +
+              '<button class="edu-btn small" type="button" data-action="cert-download" data-id="' + esc(c.id) + '" data-file="' + esc(f.id) + '">Download</button>' +
+              '<button class="edu-btn small danger" type="button" data-action="cert-delete-file" data-id="' + esc(c.id) + '" data-file="' + esc(f.id) + '" aria-label="Delete ' + esc(f.name) + '">×</button>' +
+            "</span></div>";
+        }).join("") + "</div>" +
+        '<label class="edu-btn small edu-add-files">+ Add files<input type="file" multiple class="edu-visually-hidden" data-field="cert-add-files" data-id="' + esc(c.id) + '"></label>' +
+      "</div>";
+    }).join("") : '<div class="edu-empty">No certificates saved yet.</div>';
+    const title = root.querySelector("#edu-certificates .edu-card:nth-child(2) h3");
+    if (title) title.textContent = "Saved certificates (" + state.certificates.length + ")";
+  }
+
+  function certMessage(text) {
+    const el = root.querySelector("#eduCertMsg");
+    if (el) el.textContent = text || "";
+  }
+
+  function addPendingFiles(fileList) {
+    const files = Array.prototype.slice.call(fileList || []);
+    const skipped = [];
+    files.forEach(function (f) {
+      if (f.size > CERT_MAX_BYTES) { skipped.push(f.name); return; }
+      if (!pendingCertFiles.some(function (p) { return p.name === f.name && p.size === f.size && p.lastModified === f.lastModified; })) pendingCertFiles.push(f);
+    });
+    renderCertPending();
+    certMessage(skipped.length ? "Skipped (over 50 MB): " + skipped.join(", ") : "");
+  }
+
+  function fileMeta(f) {
+    return { id: uid(), name: f.name || "certificate", type: f.type || "", size: f.size || 0 };
+  }
+
+  function storeFiles(files) {
+    const metas = files.map(fileMeta);
+    return certPutFiles(metas.map(function (m, i) { return { id: m.id, blob: files[i] }; })).then(function () {
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+      return metas;
+    });
+  }
+
+  function findCertFile(btn) {
+    const c = state.certificates.find(function (x) { return x.id === btn.getAttribute("data-id"); });
+    const f = c && (c.files || []).find(function (x) { return x.id === btn.getAttribute("data-file"); });
+    return { cert: c, file: f };
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise(function (resolve, reject) {
+      const r = new FileReader();
+      r.onload = function () { resolve(String(r.result)); };
+      r.onerror = function () { reject(r.error); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function dataUrlToBlob(dataUrl) {
+    const m = /^data:([^;,]*)(;base64)?,(.*)$/.exec(dataUrl || "");
+    if (!m) return null;
+    const bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: m[1] || "application/octet-stream" });
   }
 
   function renderNotes() {
@@ -704,6 +900,79 @@
       state.courses = state.courses.filter(function (c) { return c.id !== btn.getAttribute("data-id"); });
       save(); renderCourses();
     },
+    "course-cert": function (btn) {
+      const c = state.courses.find(function (x) { return x.id === btn.getAttribute("data-id"); });
+      actions.section({ getAttribute: function () { return "certificates"; } });
+      const name = root.querySelector("#eduCertName");
+      if (name && c) { name.value = c.name; }
+      const date = root.querySelector("#eduCertDate");
+      if (date && c && c.date && !date.value) date.value = c.date;
+      const drop = root.querySelector("#eduCertDrop"); if (drop) drop.focus();
+    },
+    "cert-remove-pending": function (btn) {
+      pendingCertFiles.splice(Number(btn.getAttribute("data-index")), 1);
+      renderCertPending();
+    },
+    "save-cert": function (btn) {
+      const name = value("eduCertName");
+      if (!name) return alertInline("eduCertName", "Type the name of the course.");
+      if (!pendingCertFiles.length) { certMessage("Add at least one file (drag & drop or browse)."); return; }
+      btn.disabled = true; btn.textContent = "Saving…";
+      const files = pendingCertFiles.slice();
+      storeFiles(files).then(function (metas) {
+        state.certificates.push({
+          id: uid(), name: name, date: value("eduCertDate"), provider: value("eduCertProvider"),
+          files: metas, created: new Date().toISOString()
+        });
+        save();
+        pendingCertFiles = [];
+        renderCertificates();
+        certMessage("Saved “" + name + "” ✓");
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = "Save certificate";
+        certMessage(e && e.name === "QuotaExceededError"
+          ? "This browser is out of storage space. Delete old files or export a backup."
+          : "Could not save files in this browser (private browsing can block storage).");
+      });
+    },
+    "cert-open": function (btn) {
+      const found = findCertFile(btn);
+      if (!found.file) return;
+      const win = window.open("", "_blank"); // open synchronously so popup blockers allow it
+      certGetFile(found.file.id).then(function (blob) {
+        if (!blob) { if (win) win.close(); window.alert("File not found in this browser. Import your backup to restore it."); return; }
+        const typed = CERT_PREVIEW_TYPES.test(found.file.type) ? new Blob([blob], { type: found.file.type }) : blob;
+        const url = URL.createObjectURL(typed);
+        if (win) win.location.href = url; else window.location.assign(url);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      });
+    },
+    "cert-download": function (btn) {
+      const found = findCertFile(btn);
+      if (!found.file) return;
+      certGetFile(found.file.id).then(function (blob) {
+        if (!blob) { window.alert("File not found in this browser. Import your backup to restore it."); return; }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([blob], { type: "application/octet-stream" }));
+        a.download = found.file.name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+      });
+    },
+    "cert-delete-file": function (btn) {
+      const found = findCertFile(btn);
+      if (!found.file || !window.confirm("Delete " + found.file.name + "?")) return;
+      found.cert.files = found.cert.files.filter(function (f) { return f.id !== found.file.id; });
+      save(); renderCertList();
+      certDeleteFiles([found.file.id]).catch(function () {});
+    },
+    "delete-cert": function (btn) {
+      const c = state.certificates.find(function (x) { return x.id === btn.getAttribute("data-id"); });
+      if (!c || !window.confirm("Delete the certificate “" + c.name + "” and its files?")) return;
+      state.certificates = state.certificates.filter(function (x) { return x !== c; });
+      save(); renderCertList();
+      certDeleteFiles((c.files || []).map(function (f) { return f.id; })).catch(function () {});
+    },
     "save-note": function () {
       const topic = value("eduNoteTopic"), tags = value("eduNoteTags"), body = value("eduNoteBody");
       if (!topic && !body) return alertInline("eduNoteBody", "Add a topic or some notes.");
@@ -787,8 +1056,26 @@
       const sum = root.querySelector("#eduLogSummary");
       if (sum) { sum.value = p.title + ": "; sum.focus(); }
     },
-    "export-json": function () {
-      download("vivid-medi-education-" + todayISO() + ".json", JSON.stringify(state, null, 2), "application/json");
+    "export-json": function (btn) {
+      const fileMetas = [];
+      state.certificates.forEach(function (c) { (c.files || []).forEach(function (f) { fileMetas.push(f); }); });
+      if (!fileMetas.length) {
+        download("vivid-medi-education-" + todayISO() + ".json", JSON.stringify(state, null, 2), "application/json");
+        return;
+      }
+      const label = btn.textContent; btn.disabled = true; btn.textContent = "Preparing…";
+      const files = {};
+      Promise.all(fileMetas.map(function (f) {
+        return certGetFile(f.id).then(function (blob) {
+          return blob ? blobToDataUrl(blob).then(function (d) { files[f.id] = d; }) : null;
+        });
+      })).then(function () {
+        const out = Object.assign({}, state, { certificateFiles: files });
+        download("vivid-medi-education-" + todayISO() + ".json", JSON.stringify(out), "application/json");
+      }).catch(function () {
+        window.alert("Could not read certificate files; exporting without them.");
+        download("vivid-medi-education-" + todayISO() + ".json", JSON.stringify(state, null, 2), "application/json");
+      }).then(function () { btn.disabled = false; btn.textContent = label; });
     },
     "import-json": function () {
       const input = root.querySelector("#eduImportFile");
@@ -814,6 +1101,7 @@
     if (el.id === "eduLogFilter") { logFilter = el.value; renderLogbook(); return; }
     if (el.id === "eduPresCategory") { if (libMode === "procedures") procCategory = el.value; else presCategory = el.value; renderPresList(); return; }
     if (el.id === "eduImportFile") { importFile(el); return; }
+    if (el.id === "eduCertFiles") { addPendingFiles(el.files); el.value = ""; return; }
     const field = el.getAttribute("data-field");
     if (!field) return;
     const id = el.getAttribute("data-id");
@@ -822,6 +1110,23 @@
       if (field === "req-status") r.status = el.value; else r.note = el.value;
       save();
       if (field === "req-status") { renderOverview(); renderTraining(); }
+      return;
+    }
+    if (field === "cert-name") {
+      const cert = state.certificates.find(function (c) { return c.id === id; });
+      if (cert && el.value.trim()) { cert.name = el.value.trim(); save(); }
+      else if (cert) el.value = cert.name;
+      return;
+    }
+    if (field === "cert-add-files") {
+      const cert = state.certificates.find(function (c) { return c.id === id; });
+      const files = Array.prototype.slice.call(el.files || []).filter(function (f) { return f.size <= CERT_MAX_BYTES; });
+      el.value = "";
+      if (!cert || !files.length) return;
+      storeFiles(files).then(function (metas) {
+        cert.files = (cert.files || []).concat(metas);
+        save(); renderCertList();
+      }).catch(function () { window.alert("Could not save files in this browser."); });
       return;
     }
     const course = state.courses.find(function (c) { return c.id === id; });
@@ -848,15 +1153,28 @@
     const file = input.files && input.files[0];
     input.value = "";
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) { window.alert("That file is too large to be an Education backup."); return; }
+    if (file.size > 500 * 1024 * 1024) { window.alert("That file is too large to be an Education backup."); return; }
     const reader = new FileReader();
     reader.onload = function () {
       try {
         const data = JSON.parse(String(reader.result));
         if (!data || typeof data !== "object" || !("requirements" in data || "log" in data || "notes" in data)) throw new Error("not a backup");
         if (!window.confirm("Replace your current Education data with this backup?")) return;
-        state = normalise(data);
-        save(); renderAll();
+        const incoming = data.certificateFiles && typeof data.certificateFiles === "object" ? data.certificateFiles : {};
+        const next = normalise(data);
+        const entries = [];
+        next.certificates.forEach(function (c) {
+          (c.files || []).forEach(function (f) {
+            const blob = typeof incoming[f.id] === "string" ? dataUrlToBlob(incoming[f.id]) : null;
+            if (blob) entries.push({ id: f.id, blob: blob });
+          });
+        });
+        const done = function () { state = next; save(); renderAll(); };
+        if (entries.length) certPutFiles(entries).then(done).catch(function () {
+          window.alert("Restored your data, but certificate files could not be saved in this browser.");
+          done();
+        });
+        else done();
       } catch (e) {
         window.alert("Could not read that file. Choose a backup exported from the Education tab.");
       }
@@ -874,6 +1192,35 @@
     root.addEventListener("click", onClick);
     root.addEventListener("change", onChange);
     root.addEventListener("input", onInput);
+    root.addEventListener("dragover", onDragOver);
+    root.addEventListener("dragleave", onDragLeave);
+    root.addEventListener("drop", onDrop);
+    root.addEventListener("keydown", function (e) {
+      if (e.target.id === "eduCertDrop" && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        const input = root.querySelector("#eduCertFiles"); if (input) input.click();
+      }
+    });
+  }
+
+  function dropZoneFor(event) { return event.target.closest && event.target.closest("#eduCertDrop"); }
+  function onDragOver(event) {
+    const zone = dropZoneFor(event);
+    if (!zone) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    zone.classList.add("dragging");
+  }
+  function onDragLeave(event) {
+    const zone = dropZoneFor(event);
+    if (zone && !zone.contains(event.relatedTarget)) zone.classList.remove("dragging");
+  }
+  function onDrop(event) {
+    const zone = dropZoneFor(event);
+    if (!zone) return;
+    event.preventDefault();
+    zone.classList.remove("dragging");
+    if (event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files.length) addPendingFiles(event.dataTransfer.files);
   }
 
   window.VividEducation = { init: init };

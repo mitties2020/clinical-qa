@@ -73,5 +73,21 @@ html[data-stealth="on"] #education-tab .edu-btn.primary{background:#e8e8e8;color
 #education-tab .edu-chip{border:1px solid var(--line);background:transparent;color:var(--accent);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
 #education-tab .edu-chip:hover{border-color:var(--accent)}
 @media print{#education-tab .edu-pres-detail .edu-btn,#education-tab .edu-chip{display:none}}
+#education-tab .edu-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+#education-tab .edu-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important}
+#education-tab .edu-dropzone{display:grid;justify-items:center;gap:4px;text-align:center;padding:22px 14px;border:2px dashed var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s;position:relative}
+#education-tab .edu-dropzone:hover,#education-tab .edu-dropzone:focus-visible,#education-tab .edu-dropzone.dragging{border-color:var(--accent);background:#27b9ea12;outline:none}
+#education-tab .edu-dropzone strong{font-size:14px}
+#education-tab .edu-drop-icon{font-size:22px;color:var(--accent)}
+#education-tab .edu-drop-link{color:var(--accent);font-weight:700;text-decoration:underline}
+#education-tab .edu-file-list{display:grid;gap:6px}
+#education-tab .edu-file{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+#education-tab .edu-file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#education-tab .edu-file-actions{display:flex;gap:4px}
+#education-tab .edu-cert-title{font-weight:700;font-size:14px;border-color:transparent;background:transparent;padding:4px 6px;margin-left:-6px}
+#education-tab .edu-cert-title:hover,#education-tab .edu-cert-title:focus{border-color:var(--line);background:#0000001c}
+#education-tab .edu-add-files{display:inline-flex;align-items:center;justify-self:start;position:relative}
+html[data-stealth="on"] #education-tab .edu-dropzone{border-color:#c6c6c6}
+@media (max-width:700px){#education-tab .edu-file{grid-template-columns:minmax(0,1fr) auto}#education-tab .edu-file-actions{grid-column:1/-1}}
 @media (max-width:700px){#education-tab .edu-form-2{grid-template-columns:1fr}#education-tab .edu-row{grid-template-columns:1fr}}
 @media print{#education-tab .edu-backup,#education-tab .edu-subnav,#education-tab .edu-form,#education-tab .edu-btn{display:none}}
