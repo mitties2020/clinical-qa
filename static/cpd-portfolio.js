@@ -71,7 +71,7 @@
       model=data;
       if (!data.enabled) { notice.textContent=data.reason||'Private server storage is not enabled.'; notice.hidden=false; }
       else notice.hidden=true;
-      document.getElementById('portfolioName').value=data.portfolio?.name||'Michael Addis';
+      document.getElementById('portfolioName').value=data.portfolio?.name||'';
       document.getElementById('portfolioPeriod').value=data.portfolio?.period||'2026';
       renderActivities(); renderCertificates();
     } catch(e) { notice.textContent=e.message; notice.hidden=false; }
