@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="/static/vivid-medi-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/icons/favicon.svg?v=20261206" type="image/svg+xml">
+  <link rel="icon" href="/static/icons/favicon.ico?v=20261206" sizes="48x48">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v=20261206">
+  <link rel="manifest" href="/static/icons/site.webmanifest">
   <title>{% if cpd_access|default(false) %}Vivid Medi — CPD Portfolio{% else %}Vivid Medi — Secure Access{% endif %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,7 +41,7 @@
 
     header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:16px}
     .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.01em}
-    .brand img{width:34px;height:34px;display:block}
+    .brand img{width:28px;height:28px;display:block}
     .head-right{display:flex;align-items:center;gap:14px}
     .tabs{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line)}
     .tabs button{min-height:28px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:500 12px Inter,sans-serif;cursor:pointer}
@@ -92,7 +95,7 @@
     .flow .wrap{padding-block:18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;font-size:10px;letter-spacing:.14em;line-height:1.6}
     .flow .stack{display:flex;flex-direction:column}
     .flow .rule{flex:1 1 24px;min-width:24px;height:1px;background:var(--line)}
-    .flow img{width:26px;height:26px;display:block}
+    .flow img{width:22px;height:22px;display:block}
     .flow .warm{color:var(--warm)}
     .flow .full{flex-basis:100%;color:var(--muted)}
 
@@ -113,7 +116,7 @@
     .trust li:last-child{border-bottom:1px solid var(--line)}
     .trust li span{font-size:10px;color:var(--warm)}
     footer .wrap{padding-block:20px 28px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:10px;color:var(--muted)}
-    footer img{width:20px;height:20px}
+    footer img{width:16px;height:16px}
     .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     .cpd-access .flow,.cpd-access section.band{display:none}
     @media (prefers-reduced-motion:reduce){.dot{animation:none}body,.access-card,.pill,.code-cell{transition:none}}
@@ -121,7 +124,7 @@
 </head>
 <body class="{% if cpd_access|default(false) %}cpd-access{% endif %}">
   <header class="wrap">
-    <a class="brand" href="/login"><img src="/static/vivid-medi-icon.svg?v=20261130" alt="">Vivid Medi</a>
+    <a class="brand" href="/login"><img src="/static/vivid-medi-icon.svg?v=20261206" alt="">Vivid Medi</a>
     <div class="head-right">
       <div class="tabs" role="tablist" aria-label="Theme">
         <button type="button" role="tab" id="tabDay" aria-selected="false">Day</button>
@@ -186,7 +189,7 @@
         <span class="stack"><span class="muted">Input 03</span>Investigations</span>
         <span class="stack"><span class="muted">Input 04</span>Wearables</span>
         <span class="rule" aria-hidden="true"></span>
-        <span style="display:flex;align-items:center;gap:10px"><img src="/static/vivid-medi-icon.svg?v=20261130" alt=""><span class="stack">Clinical picture<span class="muted">Context architecture · Synthesising</span></span></span>
+        <span style="display:flex;align-items:center;gap:10px"><img src="/static/vivid-medi-icon.svg?v=20261206" alt=""><span class="stack">Clinical picture<span class="muted">Context architecture · Synthesising</span></span></span>
         <span class="rule" aria-hidden="true"></span>
         <span>History <span class="muted">01</span></span>
         <span>Findings <span class="muted">02</span></span>
@@ -224,7 +227,7 @@
     </section>
   </main>
 
-  <footer><div class="wrap mono"><img src="/static/vivid-medi-icon.svg?v=20261130" alt="">Vivid Medi / {% if cpd_access|default(false) %}CPD Portfolio{% else %}Clinical Architecture{% endif %}</div></footer>
+  <footer><div class="wrap mono"><img src="/static/vivid-medi-icon.svg?v=20261206" alt="">Vivid Medi / {% if cpd_access|default(false) %}CPD Portfolio{% else %}Clinical Architecture{% endif %}</div></footer>
 
   <script src="/static/vm-map.js?v=20261130"></script>
   <script>

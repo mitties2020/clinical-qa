@@ -104,7 +104,7 @@ html:not([data-stealth="on"]) .header {
 .app-brand-copy { display: grid; gap: 3px; min-width: 0; }
 .app-brand-name { font-size: 20px; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
 .app-brand-tagline { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
-.app-brand-mark { width: 40px !important; height: 40px !important; border-radius: 12px !important; }
+.app-brand-mark { width: 36px !important; height: 36px !important; border-radius: 23% !important; }
 .page-title { font-size: 13px; }
 html:not([data-stealth="on"]) .header-nav-btn,
 html:not([data-stealth="on"]) .auth-btn {

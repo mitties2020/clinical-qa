@@ -2092,6 +2092,17 @@ def history():
     return render_template("history.html")
 
 
+@app.get("/favicon.ico")
+def favicon():
+    """Browsers ask for /favicon.ico at the site root; serve the Vivid Medi icon."""
+    return app.send_static_file("icons/favicon.ico")
+
+
+@app.get("/apple-touch-icon.png")
+def apple_touch_icon():
+    return app.send_static_file("icons/apple-touch-icon.png")
+
+
 @app.get("/login")
 def login():
     if session.get("authenticated") is True:

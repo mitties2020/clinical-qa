@@ -4,14 +4,17 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <title>CPD Portfolio · Vivid Medi</title>
-  <link rel="icon" href="/static/vivid-medi-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/icons/favicon.svg?v=20261206" type="image/svg+xml">
+  <link rel="icon" href="/static/icons/favicon.ico?v=20261206" sizes="48x48">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v=20261206">
+  <link rel="manifest" href="/static/icons/site.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/cpd-portfolio.css">
 </head>
 <body class="cpd-shell" data-preview="{{ '1' if preview else '0' }}">
   <header class="cpd-header wrap no-print">
-    <a class="brand" href="/mycpdportfolio"><img src="/static/vivid-medi-icon.svg" alt="">Vivid Medi</a>
+    <a class="brand" href="/mycpdportfolio"><img src="/static/vivid-medi-icon.svg?v=20261206" alt="">Vivid Medi</a>
     <nav><button class="theme-toggle" type="button" id="themeToggle" aria-label="Switch between day and night appearance">Day / night</button>{% if preview %}<a href="/cpd-portfolio/manage">Back to editor</a>{% else %}<button class="button" id="lockPortfolio" type="button">Lock portfolio</button>{% endif %}<button class="button primary" id="downloadPdf" type="button">Download PDF</button></nav>
   </header>
   <main class="wrap view-main">
