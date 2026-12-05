@@ -12,7 +12,7 @@
 <body class="cpd-shell" data-preview="{{ '1' if preview else '0' }}">
   <header class="cpd-header wrap no-print">
     <a class="brand" href="/mycpdportfolio"><img src="/static/vivid-medi-icon.svg" alt="">Vivid Medi</a>
-    <nav>{% if preview %}<a href="/cpd-portfolio/manage">Back to editor</a>{% else %}<button class="button" id="lockPortfolio" type="button">Lock portfolio</button>{% endif %}<button class="button primary" id="downloadPdf" type="button">Download PDF</button></nav>
+    <nav><button class="theme-toggle" type="button" id="themeToggle" aria-label="Switch between day and night appearance">Day / night</button>{% if preview %}<a href="/cpd-portfolio/manage">Back to editor</a>{% else %}<button class="button" id="lockPortfolio" type="button">Lock portfolio</button>{% endif %}<button class="button primary" id="downloadPdf" type="button">Download PDF</button></nav>
   </header>
   <main class="wrap view-main">
     {% if preview %}<p class="preview-banner mono no-print">Private preview · only selected items are shown</p>{% endif %}
@@ -54,6 +54,14 @@
   </main>
   <footer class="cpd-footer wrap no-print"><span class="mono">Vivid Medi / CPD Portfolio</span><span>{% if preview %}Private preview{% else %}Read-only visitor view{% endif %}</span></footer>
   <script>
+    const savedTheme = (() => { try { return localStorage.getItem('vm_login_theme'); } catch (_) { return null; } })();
+    const theme = savedTheme === 'day' || savedTheme === 'night' ? savedTheme : (new Date().getHours() >= 6 && new Date().getHours() < 18 ? 'day' : 'night');
+    document.documentElement.setAttribute('data-theme', theme);
+    document.getElementById('themeToggle')?.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'day' ? 'night' : 'day';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('vm_login_theme', next); } catch (_) {}
+    });
     document.getElementById('downloadPdf')?.addEventListener('click', () => window.print());
     document.getElementById('lockPortfolio')?.addEventListener('click', async () => {
       try { await fetch('/api/cpd-portfolio/lock', {method:'POST',headers:{'X-Cpd-Portfolio':'1'}}); } finally { window.location.reload(); }
