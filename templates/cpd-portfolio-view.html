@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>CPD Portfolio · Vivid Medi</title>
+  <link rel="icon" href="/static/vivid-medi-icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/cpd-portfolio.css">
+</head>
+<body class="cpd-shell" data-preview="{{ '1' if preview else '0' }}">
+  <header class="cpd-header wrap no-print">
+    <a class="brand" href="/mycpdportfolio"><img src="/static/vivid-medi-icon.svg" alt="">Vivid Medi</a>
+    <nav>{% if preview %}<a href="/cpd-portfolio/manage">Back to editor</a>{% else %}<button class="button" id="lockPortfolio" type="button">Lock portfolio</button>{% endif %}<button class="button primary" id="downloadPdf" type="button">Download PDF</button></nav>
+  </header>
+  <main class="wrap view-main">
+    {% if preview %}<p class="preview-banner mono no-print">Private preview · only selected items are shown</p>{% endif %}
+    {% if portfolio.storage_error %}<div class="notice">{{ portfolio.storage_error }}</div>{% endif %}
+    {% if not portfolio.activities and not portfolio.certificates and not portfolio.storage_error %}<div class="notice">No items have been added to this portfolio yet.</div>{% endif %}
+    <p class="eyebrow mono">Professional development · {{ portfolio.period }}</p>
+    <h1 class="serif">{{ portfolio.name }}<br><em>CPD portfolio</em></h1>
+    <p class="lede">Continuing professional development record · {{ portfolio.period }}</p>
+    <div class="summary-row">
+      <div><strong>{{ "%.2f"|format(portfolio.activities|sum(attribute='hours')) }} h</strong><span>recorded activity</span></div>
+      <div><strong>{{ portfolio.activities|length }}</strong><span>activities</span></div>
+      <div><strong>{{ portfolio.certificates|length }}</strong><span>certificates</span></div>
+    </div>
+
+    <section class="view-section">
+      <div class="section-heading"><p class="section-tag mono">01 / Activities</p><h2>Learning and reflection</h2></div>
+      {% for item in portfolio.activities %}
+      <article class="activity-item">
+        <div class="activity-top"><div><h3>{{ item.title }}</h3><p class="meta">{% if item.date %}{{ item.date }} · {% endif %}{{ item.hours }} h{% if item.activity_type %} · {{ item.activity_type }}{% endif %}{% if item.category %} · {{ item.category }}{% endif %}</p></div></div>
+        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        {% if item.learning %}<p><strong>Learning:</strong> {{ item.learning }}</p>{% endif %}
+        {% if item.requirements %}<p class="tags">{% for tag in item.requirements %}<span>{{ tag }}</span>{% endfor %}</p>{% endif %}
+        {% if item.files %}<div class="evidence-links"><span class="mono">Evidence</span>{% for file in item.files %}<a href="/api/cpd-portfolio/public/files/{{ file.id }}">{{ file.name }} ↓</a>{% endfor %}</div>{% endif %}
+      </article>
+      {% endfor %}
+      {% if not portfolio.activities %}<p class="muted">No activities selected for this portfolio.</p>{% endif %}
+    </section>
+
+    <section class="view-section">
+      <div class="section-heading"><p class="section-tag mono">02 / Certificates</p><h2>Supporting documents</h2></div>
+      {% for cert in portfolio.certificates %}
+      <article class="certificate-item"><div><h3>{{ cert.name }}</h3><p class="meta">{% if cert.date %}{{ cert.date }}{% endif %}{% if cert.provider %}{% if cert.date %} · {% endif %}{{ cert.provider }}{% endif %}</p></div>
+        {% if cert.files %}<div class="evidence-links">{% for file in cert.files %}<a href="/api/cpd-portfolio/public/files/{{ file.id }}">{{ file.name }} ↓</a>{% endfor %}</div>{% endif %}
+      </article>
+      {% endfor %}
+      {% if not portfolio.certificates %}<p class="muted">No certificates selected for this portfolio.</p>{% endif %}
+    </section>
+    <p class="generated">Prepared {{ portfolio.generated }} · Activity and certificate evidence is available through the links above.</p>
+  </main>
+  <footer class="cpd-footer wrap no-print"><span class="mono">Vivid Medi / CPD Portfolio</span><span>{% if preview %}Private preview{% else %}Read-only visitor view{% endif %}</span></footer>
+  <script>
+    document.getElementById('downloadPdf')?.addEventListener('click', () => window.print());
+    document.getElementById('lockPortfolio')?.addEventListener('click', async () => {
+      try { await fetch('/api/cpd-portfolio/lock', {method:'POST',headers:{'X-Cpd-Portfolio':'1'}}); } finally { window.location.reload(); }
+    });
+  </script>
+</body>
+</html>
+
