@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/static/vivid-medi-icon.svg" type="image/svg+xml">
-  <title>Vivid Medi — Secure Access</title>
+  <title>{% if cpd_access|default(false) %}Vivid Medi — CPD Portfolio{% else %}Vivid Medi — Secure Access{% endif %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -115,10 +115,11 @@
     footer .wrap{padding-block:20px 28px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:10px;color:var(--muted)}
     footer img{width:20px;height:20px}
     .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .cpd-access .flow,.cpd-access section.band{display:none}
     @media (prefers-reduced-motion:reduce){.dot{animation:none}body,.access-card,.pill,.code-cell{transition:none}}
   </style>
 </head>
-<body>
+<body class="{% if cpd_access|default(false) %}cpd-access{% endif %}">
   <header class="wrap">
     <a class="brand" href="/login"><img src="/static/vivid-medi-icon.svg?v=20261130" alt="">Vivid Medi</a>
     <div class="head-right">
@@ -134,15 +135,15 @@
     <section class="hero wrap">
       <div class="hero-copy">
         <div class="title-block">
-          <p class="eyebrow mono">Clinical Architecture</p>
-          <h1 class="serif">Clinical documentation, <em>reimagined.</em></h1>
-          <p class="lede">A calmer, clearer way.</p>
+          <p class="eyebrow mono">{% if cpd_access|default(false) %}Professional development{% else %}Clinical Architecture{% endif %}</p>
+          <h1 class="serif">{% if cpd_access|default(false) %}Learning, <em>clearly recorded.</em>{% else %}Clinical documentation, <em>reimagined.</em>{% endif %}</h1>
+          <p class="lede">{% if cpd_access|default(false) %}A read-only professional development portfolio.{% else %}A calmer, clearer way.{% endif %}</p>
         </div>
 
         <aside class="access-card" id="secure-access">
           <div>
-            <h2>Secure access</h2>
-            <p>Enter your access code to continue.</p>
+            <h2>{% if cpd_access|default(false) %}CPD portfolio access{% else %}Secure access{% endif %}</h2>
+            <p>{% if cpd_access|default(false) %}Enter the private access code to view the portfolio.{% else %}Enter your access code to continue.{% endif %}</p>
           </div>
           <div class="access-form">
             <label class="code-label mono" for="accessCode">Enter six-digit access code</label>
@@ -157,7 +158,7 @@
               <input class="code-input" id="accessCode" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6">
             </div>
           </div>
-          <button class="continue" id="continue" type="button">Continue to Vivid Medi →</button>
+          <button class="continue" id="continue" type="button">{% if cpd_access|default(false) %}View CPD portfolio →{% else %}Continue to Vivid Medi →{% endif %}</button>
           <div class="form-message" id="message" aria-live="polite"></div>
         </aside>
       </div>
@@ -223,11 +224,12 @@
     </section>
   </main>
 
-  <footer><div class="wrap mono"><img src="/static/vivid-medi-icon.svg?v=20261130" alt="">Vivid Medi / Clinical Architecture</div></footer>
+  <footer><div class="wrap mono"><img src="/static/vivid-medi-icon.svg?v=20261130" alt="">Vivid Medi / {% if cpd_access|default(false) %}CPD Portfolio{% else %}Clinical Architecture{% endif %}</div></footer>
 
   <script src="/static/vm-map.js?v=20261130"></script>
   <script>
-    /* ---------- Secure access (unchanged behaviour) ---------- */
+    /* ---------- Secure access ---------- */
+    const cpdAccess = {{ cpd_access|default(false)|tojson }};
     const input = document.getElementById('accessCode');
     const cells = [...document.querySelectorAll('.code-cell')];
     const codeRow = document.getElementById('codeRow');
@@ -264,10 +266,10 @@
       setMessage('', '');
 
       try {
-        const response = await fetch('/authenticate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code })
+        const headers = { 'Content-Type': 'application/json' };
+        if (cpdAccess) headers['X-Cpd-Portfolio'] = '1';
+        const response = await fetch(cpdAccess ? '/api/cpd-portfolio/unlock' : '/authenticate', {
+          method: 'POST', headers, body: JSON.stringify({ code })
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok || !data.ok) {
@@ -275,13 +277,13 @@
           input.select();
           return;
         }
-        setMessage('Access verified. Opening Vivid Medi…', 'success');
-        window.location.href = '/';
+        setMessage(cpdAccess ? 'Access verified. Opening the portfolio…' : 'Access verified. Opening Vivid Medi…', 'success');
+        window.location.href = cpdAccess ? '/mycpdportfolio' : '/';
       } catch (error) {
         setMessage('Could not verify access. Check your connection and try again.', 'error');
       } finally {
         continueButton.disabled = false;
-        continueButton.textContent = 'Continue to Vivid Medi →';
+        continueButton.textContent = cpdAccess ? 'View CPD portfolio →' : 'Continue to Vivid Medi →';
       }
     }
 
