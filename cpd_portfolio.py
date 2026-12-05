@@ -195,7 +195,7 @@ def manage_page():
 @_manager_required
 def preview_page():
     root, reason = _storage()
-    data = _public_data(root) if root else {"name": "Michael Addis", "period": "2026", "activities": [], "certificates": [], "generated": "", "storage_error": reason}
+    data = _public_data(root) if root else {"name": "CPD portfolio", "period": "2026", "activities": [], "certificates": [], "generated": "", "storage_error": reason}
     return render_template("cpd-portfolio-view.html", portfolio=data, preview=True)
 
 
