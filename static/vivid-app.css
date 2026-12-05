@@ -5,50 +5,52 @@
  * Layout and responsive rules apply in every mode.
  */
 
-/* ---------- Tokens ---------- */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* ---------- Tokens (match the sign-in page: paper, ink and one warm ochre) ---------- */
 html[data-theme="night"]:not([data-stealth="on"]),
 html:not([data-theme]):not([data-stealth="on"]) {
-  --bg: #0a1020;
-  --bg2: #0c1426;
-  --panel: #111a2c;
-  --panel-2: #0d1525;
-  --field: #0b1322;
-  --text: #edf2fc;
-  --muted: #93a3c0;
-  --line: rgba(148, 170, 210, .16);
-  --line-strong: rgba(148, 170, 210, .28);
-  --accent: #27b9ea;
-  --accent-ink: #04121f;
-  --ok: #34d3a5;
-  --danger: #f87171;
-  --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 10px 30px rgba(0, 0, 0, .28);
-  --ring: 0 0 0 3px rgba(39, 185, 234, .28);
+  --bg: #0a0a0a;
+  --bg2: #0a0a0a;
+  --panel: #131312;
+  --panel-2: #0f0f0e;
+  --field: #0a0a0a;
+  --text: #f1f0ea;
+  --soft: #c9c6bb;
+  --muted: #9a998f;
+  --line: rgba(255, 255, 255, .12);
+  --line-strong: rgba(255, 255, 255, .22);
+  --accent: #d89a62;
+  --accent-ink: #0a0a0a;
+  --ok: #34c46a;
+  --danger: #ff8a7a;
+  --shadow: none;
+  --ring: 0 0 0 3px rgba(241, 240, 234, .14);
 }
 html[data-theme="day"]:not([data-stealth="on"]) {
-  --bg: #f3f6fb;
-  --bg2: #eef2f9;
-  --panel: #ffffff;
-  --panel-2: #f7f9fc;
-  --field: #ffffff;
-  --text: #0f172a;
-  --muted: #5a6478;
-  --line: #e2e8f0;
-  --line-strong: #cbd5e1;
-  --accent: #0a84c6;
+  --bg: #f4f3ef;
+  --bg2: #f4f3ef;
+  --panel: #faf9f6;
+  --panel-2: #eceae4;
+  --field: #faf9f6;
+  --text: #0b0b0a;
+  --soft: #55544e;
+  --muted: #6a6963;
+  --line: rgba(11, 11, 10, .12);
+  --line-strong: rgba(11, 11, 10, .24);
+  --accent: #b0623a;
   --accent-ink: #ffffff;
-  --ok: #0f9b77;
-  --danger: #dc2626;
-  --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 24px rgba(15, 23, 42, .06);
-  --ring: 0 0 0 3px rgba(10, 132, 198, .22);
+  --ok: #2f9e57;
+  --danger: #c0392b;
+  --shadow: none;
+  --ring: 0 0 0 3px rgba(11, 11, 10, .10);
 }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html:not([data-stealth="on"]) body {
   font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
-  background:
-    radial-gradient(900px 480px at 12% -10%, rgba(39, 185, 234, .10), transparent 60%),
-    linear-gradient(180deg, var(--bg), var(--bg2));
+  background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
@@ -65,9 +67,10 @@ html:not([data-stealth="on"]) .saved-outputs-sidebar {
   border-right: 1px solid var(--line);
 }
 html:not([data-stealth="on"]) .sidebar-header {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
+  font: 500 11px/1.4 "JetBrains Mono", ui-monospace, Menlo, monospace;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
   border-bottom: 1px solid var(--line);
 }
 html:not([data-stealth="on"]) .patient-card,
@@ -102,7 +105,7 @@ html:not([data-stealth="on"]) .header {
 }
 .app-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .app-brand-copy { display: grid; gap: 3px; min-width: 0; }
-.app-brand-name { font-size: 20px; font-weight: 800; line-height: 1; letter-spacing: -.01em; }
+.app-brand-name { font-size: 17px; font-weight: 600; line-height: 1; letter-spacing: -.01em; }
 .app-brand-tagline { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
 .app-brand-mark { width: 36px !important; height: 36px !important; border-radius: 23% !important; }
 .page-title { font-size: 13px; }
@@ -117,7 +120,7 @@ html:not([data-stealth="on"]) .auth-btn {
   background: color-mix(in srgb, var(--panel) 60%, transparent);
   color: var(--text);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
   transition: border-color .15s ease, background .15s ease;
@@ -130,7 +133,7 @@ html:not([data-stealth="on"]) .switch-row input:checked + .slider { background: 
 
 /* ---------- Work area ---------- */
 html:not([data-stealth="on"]) .work-area { padding: 22px 28px 28px; }
-.section-title { font-size: 16px; font-weight: 700; letter-spacing: -.005em; }
+.section-title { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; font-size: 30px; font-weight: 400; line-height: 1.05; letter-spacing: -.01em; }
 
 /* Segmented mode tabs */
 .mode-navigation,
@@ -153,7 +156,7 @@ html:not([data-stealth="on"]) .tab-navigation {
   padding: 8px 12px !important;
   border-radius: 10px !important;
   font-size: 13.5px;
-  font-weight: 650;
+  font-weight: 500;
   cursor: pointer;
   transition: background .15s ease, color .15s ease, box-shadow .15s ease;
 }
@@ -169,7 +172,7 @@ html:not([data-stealth="on"]) .mode-btn.active,
 html:not([data-stealth="on"]) .tab-btn.active {
   background: var(--panel) !important;
   color: var(--text) !important;
-  box-shadow: 0 0 0 1px var(--line-strong), 0 2px 8px rgba(0, 0, 0, .18);
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 html:not([data-stealth="on"]) .mode-btn.active::after,
 html:not([data-stealth="on"]) .tab-btn.active::after {
@@ -196,7 +199,27 @@ html:not([data-stealth="on"]) .output-wrapper {
 .input-wrapper, .output-wrapper { padding: 16px !important; gap: 12px !important; }
 .input-output-grid, .qa-grid { gap: 18px !important; }
 .active-consult-name { font-size: 15px; }
-.output-wrapper > label { font-size: 13px; font-weight: 700; color: var(--muted); }
+/* Matching "Input" label so the notes box and the output box start on the same line */
+.input-output-grid > .input-wrapper::before {
+  content: "Input";
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.input-output-grid > .input-wrapper > textarea,
+.input-output-grid > .output-wrapper > .output-text { height: 260px; margin: 0 !important; }
+.input-output-grid > .input-wrapper > textarea + div { margin-top: 0 !important; }
+.output-wrapper > label,
+.input-output-grid > .input-wrapper::before,
+.active-consult-panel label,
+.call-patient-panel label {
+  font: 500 11px/1.4 "JetBrains Mono", ui-monospace, Menlo, monospace !important;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted) !important;
+}
+.active-consult-name { font-family: "Instrument Serif", Georgia, serif; font-weight: 400 !important; font-size: 24px !important; }
 
 /* Fields */
 html:not([data-stealth="on"]) select,
@@ -232,8 +255,8 @@ select { min-height: 42px; }
   padding: 0 14px;
   border-radius: 10px !important;
   font-size: 13.5px !important;
-  font-weight: 650 !important;
-  letter-spacing: .005em;
+  font-weight: 500 !important;
+  letter-spacing: 0;
   white-space: nowrap;
   transition: background .15s ease, border-color .15s ease, filter .15s ease, transform .05s ease;
 }
@@ -244,15 +267,14 @@ select { min-height: 42px; }
   box-shadow: var(--ring);
 }
 html:not([data-stealth="on"]) .btn-primary {
-  background: linear-gradient(135deg, #2cc6f0, #0d8fe0) !important;
-  color: #04121f !important;
+  background: var(--text) !important;
+  color: var(--bg) !important;
   border: 0 !important;
-  box-shadow: 0 6px 16px rgba(13, 143, 224, .25);
+  box-shadow: none;
 }
-html[data-theme="day"]:not([data-stealth="on"]) .btn-primary { color: #ffffff !important; background: linear-gradient(135deg, #129bdc, #0a6fbf) !important; }
-html:not([data-stealth="on"]) .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+html:not([data-stealth="on"]) .btn-primary:hover:not(:disabled) { opacity: .88; }
 html:not([data-stealth="on"]) .btn-secondary {
-  background: color-mix(in srgb, var(--muted) 10%, transparent) !important;
+  background: transparent !important;
   color: var(--text) !important;
   border: 1px solid var(--line) !important;
 }
