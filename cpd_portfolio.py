@@ -19,6 +19,7 @@ CSRF_HEADER = "X-Cpd-Portfolio"
 INSECURE_SECRET = "dev-insecure-change-me"
 _lock = threading.Lock()
 _failed_attempts = {}
+_attempt_lock = threading.Lock()
 
 
 def _storage():
@@ -49,11 +50,12 @@ def _read(root):
         with open(_index_file(root), "r", encoding="utf-8") as fh:
             data = json.load(fh)
         if isinstance(data, dict) and isinstance(data.get("activities"), list):
-            data.setdefault("portfolio", {})
+            if not isinstance(data.get("portfolio"), dict):
+                data["portfolio"] = {}
             return data
     except (OSError, ValueError):
         pass
-    return {"activities": [], "portfolio": {"name": "Michael Addis", "period": "2026", "activity_ids": [], "certificate_ids": []}}
+    return {"activities": [], "portfolio": {"name": "", "period": "2026", "activity_ids": [], "certificate_ids": []}}
 
 
 def _write(root, data):
@@ -106,7 +108,7 @@ def _activity(body, current=None):
         "category": _clean(body.get("category", item.get("category")), 100),
         "description": _clean(body.get("description", item.get("description")), 2000),
         "learning": _clean(body.get("learning", item.get("learning")), 3000),
-        "requirements": [x for x in requirements if x in valid_requirements],
+        "requirements": [x for x in requirements if isinstance(x, str) and x in valid_requirements],
     }
 
 
@@ -157,15 +159,15 @@ def _available_file_ids(root, portfolio, data):
 def _public_data(root):
     data = _read(root)
     config = data.get("portfolio", {})
-    activity_ids = set(config.get("activity_ids", []))
-    certificate_ids = set(config.get("certificate_ids", []))
+    activity_ids = {x for x in config.get("activity_ids", []) if isinstance(x, str)}
+    certificate_ids = {x for x in config.get("certificate_ids", []) if isinstance(x, str)}
     activities = [dict(x) for x in data["activities"] if x.get("id") in activity_ids]
     certificates = []
     for cert in _certificates(root):
         if cert.get("id") in certificate_ids:
             certificates.append({k: cert.get(k) for k in ("id", "name", "date", "provider", "files")})
     return {
-        "name": _clean(config.get("name") or "Michael Addis", 120),
+        "name": _clean(config.get("name") or "CPD portfolio", 120),
         "period": _clean(config.get("period") or "2026", 40),
         "activities": activities,
         "certificates": certificates,
@@ -201,7 +203,7 @@ def preview_page():
 def visitor_page():
     if _is_viewer():
         root, reason = _storage()
-        data = _public_data(root) if root else {"name": "Michael Addis", "period": "2026", "activities": [], "certificates": [], "generated": "", "storage_error": reason}
+        data = _public_data(root) if root else {"name": "CPD portfolio", "period": "2026", "activities": [], "certificates": [], "generated": "", "storage_error": reason}
         return render_template("cpd-portfolio-view.html", portfolio=data, preview=False)
     return render_template("login.html", cpd_access=True)
 
@@ -215,17 +217,20 @@ def visitor_unlock():
         return jsonify({"ok": False, "error": "Portfolio access is not configured yet."}), 503
     ip = request.remote_addr or "unknown"
     now = time.time()
-    attempts = [t for t in _failed_attempts.get(ip, []) if now - t < 900]
-    if len(attempts) >= 6:
-        _failed_attempts[ip] = attempts
-        return jsonify({"ok": False, "error": "Too many attempts. Please try again later."}), 429
+    with _attempt_lock:
+        attempts = [t for t in _failed_attempts.get(ip, []) if now - t < 900]
+        if len(attempts) >= 6:
+            _failed_attempts[ip] = attempts
+            return jsonify({"ok": False, "error": "Too many attempts. Please try again later."}), 429
     code = str((request.get_json(silent=True) or {}).get("code") or "").strip()
     import hmac
     if not hmac.compare_digest(code, configured_code):
         attempts.append(now)
-        _failed_attempts[ip] = attempts
+        with _attempt_lock:
+            _failed_attempts[ip] = attempts
         return jsonify({"ok": False, "error": "That access code was not recognised."}), 401
-    _failed_attempts.pop(ip, None)
+    with _attempt_lock:
+        _failed_attempts.pop(ip, None)
     session["cpd_portfolio_unlocked"] = True
     session["cpd_portfolio_unlocked_at"] = now
     return jsonify({"ok": True})
@@ -405,10 +410,10 @@ def save_portfolio():
         activity_ids = body.get("activity_ids") if isinstance(body.get("activity_ids"), list) else []
         certificate_ids = body.get("certificate_ids") if isinstance(body.get("certificate_ids"), list) else []
         data["portfolio"] = {
-            "name": _clean(body.get("name") or "Michael Addis", 120),
+            "name": _clean(body.get("name") or "CPD portfolio", 120),
             "period": _clean(body.get("period") or "2026", 40),
-            "activity_ids": [x for x in activity_ids if x in valid_activities],
-            "certificate_ids": [x for x in certificate_ids if x in valid_certs],
+            "activity_ids": [x for x in activity_ids if isinstance(x, str) and x in valid_activities],
+            "certificate_ids": [x for x in certificate_ids if isinstance(x, str) and x in valid_certs],
             "updated": datetime.now(timezone.utc).isoformat(),
         }
         _write(root, data)
