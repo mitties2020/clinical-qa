@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>CPD Portfolio · Vivid Medi</title>
+  <link rel="icon" href="/static/vivid-medi-icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/cpd-portfolio.css">
+  <script src="/static/cpd-portfolio.js" defer></script>
+</head>
+<body class="cpd-shell" data-storage-error="{{ storage_error or '' }}">
+  <header class="cpd-header wrap">
+    <a class="brand" href="/"><img src="/static/vivid-medi-icon.svg" alt="">Vivid Medi</a>
+    <nav><a href="/mycpdportfolio" target="_blank" rel="noopener">Visitor page ↗</a><a href="/cpd-portfolio/preview" target="_blank" rel="noopener">Preview PDF ↗</a><button class="theme-toggle" type="button" id="themeToggle">Day / night</button></nav>
+  </header>
+  <main class="wrap cpd-main">
+    <p class="eyebrow mono">Professional development · private editor</p>
+    <h1 class="serif">Build your <em>CPD portfolio.</em></h1>
+    <p class="lede">Add activities and evidence, choose what visitors can see, then preview or print the portfolio as a PDF.</p>
+    <div class="notice" id="storageNotice" role="status"></div>
+
+    <section class="card portfolio-settings">
+      <div><p class="section-tag mono">Visitor portfolio</p><h2>What to share</h2><p class="muted">Only the items selected below appear on the read-only visitor page.</p></div>
+      <div class="settings-row">
+        <label>Portfolio name<input id="portfolioName" maxlength="120" value="Michael Addis"></label>
+        <label>CPD period<input id="portfolioPeriod" maxlength="40" value="2026" placeholder="e.g. 2026"></label>
+      </div>
+      <div class="settings-actions"><button class="button primary" type="button" id="savePortfolio">Save visitor portfolio</button><span id="portfolioStatus" class="status" role="status"></span></div>
+    </section>
+
+    <div class="manage-grid">
+      <section class="card">
+        <div class="card-head"><div><p class="section-tag mono">Learning record</p><h2>Activities</h2></div><span class="count" id="activityCount">0 activities</span></div>
+        <form id="activityForm" class="activity-form">
+          <input type="hidden" id="activityId">
+          <label>Activity title<input id="activityTitle" required maxlength="200" placeholder="e.g. EDGE 26: Assessment and Emergency Management of Burns"></label>
+          <div class="field-row three">
+            <label>Date<input id="activityDate" type="date"></label>
+            <label>Hours<input id="activityHours" type="number" min="0" max="1000" step="0.1" required></label>
+            <label>Activity type<input id="activityType" maxlength="80" placeholder="Educational activity"></label>
+          </div>
+          <label>Activity category<input id="activityCategory" maxlength="100" placeholder="e.g. Emergency medicine"></label>
+          <label>Description<textarea id="activityDescription" rows="2" maxlength="2000" placeholder="What the activity covered"></textarea></label>
+          <label>What did you learn?<textarea id="activityLearning" rows="3" maxlength="3000" placeholder="Key learning and how it may inform your practice"></textarea></label>
+          <fieldset><legend>Program-level requirements (optional)</legend><div class="check-grid">
+            <label><input type="checkbox" name="requirement" value="Culturally Safe Practice"> Culturally Safe Practice</label>
+            <label><input type="checkbox" name="requirement" value="Addressing Health Inequities"> Addressing Health Inequities</label>
+            <label><input type="checkbox" name="requirement" value="Professionalism"> Professionalism</label>
+            <label><input type="checkbox" name="requirement" value="Ethical Practice"> Ethical Practice</label>
+          </div></fieldset>
+          <label>Evidence files<input id="activityFiles" type="file" multiple><span class="hint">Files are stored privately and are only downloadable from the visitor page after you include the activity.</span></label>
+          <div class="settings-actions"><button class="button primary" type="submit" id="saveActivity">Save activity</button><button class="button" type="button" id="cancelEdit" hidden>Cancel edit</button><span id="activityStatus" class="status" role="status"></span></div>
+        </form>
+        <div id="activitiesList" class="record-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><p class="section-tag mono">Existing evidence</p><h2>Certificates</h2></div><a class="text-link" href="/">Open Education →</a></div>
+        <p class="muted">Select documents already saved in Education → Certificates. Add or upload documents there first.</p>
+        <div id="certificatesList" class="record-list"></div>
+      </section>
+    </div>
+  </main>
+  <footer class="cpd-footer wrap"><span class="mono">Vivid Medi / CPD Portfolio</span><span>Private editor · visitor view is read-only</span></footer>
+</body>
+</html>
+
