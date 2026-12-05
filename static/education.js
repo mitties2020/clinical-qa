@@ -477,6 +477,10 @@
     const courseNames = state.courses.map(function (c) { return c.name; }).filter(Boolean);
     el.innerHTML =
       '<div class="edu-grid">' +
+        '<div class="edu-card"><h3>Build your CPD portfolio</h3>' +
+          '<p class="edu-muted">Add learning activities, attach evidence and choose which records appear in a read-only visitor portfolio.</p>' +
+          '<a class="edu-btn primary" href="/cpd-portfolio/manage" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">Open portfolio builder →</a>' +
+        "</div>" +
         '<div class="edu-card"><h3>Add a certificate</h3>' +
           '<div class="edu-form">' +
             '<label class="edu-label" for="eduCertName">Course name</label>' +
