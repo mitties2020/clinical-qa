@@ -213,6 +213,16 @@
           <div class="output-wrapper">
             <label for="outputBox">Output</label>
             <div class="output-text" id="outputBox">Output will appear here...</div>
+            <section aria-label="Medicare billing suggestions">
+              <strong>Medicare items for this consult</strong>
+              <p id="mbsSummary" role="status">Suggestions appear as you document the service.</p>
+              <div id="mbsCandidates"></div>
+              <details id="mbsDirectory"><summary>Search the full Medicare schedule</summary>
+                <label>Schedule effective <select id="mbsEdition"><option>2026-11-01</option><option>2027-01-01</option></select></label>
+                <label>Item number or descriptor <input id="mbsQuery" type="search" placeholder="e.g. 11505 or spirometry"></label>
+                <div id="mbsHits"></div><button type="button" class="btn btn-secondary" id="mbsMore" hidden>Show more</button>
+              </details>
+            </section>
             <div class="action-buttons output-actions">
               <button class="btn btn-primary" id="completeConsultBtn" type="button">Complete Consult</button>
               <button class="btn btn-secondary" id="editOutputBtn" type="button">Edit</button>
@@ -605,6 +615,11 @@ function completeCurrentConsult(){
     expanded:false
   };
   savedOutputs.unshift(item);
+  const billingText=document.getElementById("clinicalInput").value.trim() || output;
+  window.vividMbsDraft?.(billingText).then(draft=>{
+    const saved=savedOutputs.find(entry=>entry.id===item.id);
+    if(saved && draft){saved.billingDraft=draft;persistSavedOutputs();renderSavedOutputs();}
+  });
   savedOutputs=savedOutputs.slice(0,60);
   persistSavedOutputs();
   if(patient){
@@ -697,6 +712,7 @@ function renderSavedOutputs(){
       </button>
       <div class="saved-note-content">
         <div class="saved-note-text">${escapeHtml(item.content)}</div>
+        ${item.billingDraft?.codes?.length ? '<p>Medicare candidates · '+escapeHtml(item.billingDraft.edition)+' · '+escapeHtml(item.billingDraft.codes.join(', '))+'</p>' : ''}
         <div class="saved-note-actions">
           <button class="btn btn-secondary" type="button" onclick="copySavedOutput(${idx})">Copy</button>
           <button class="btn btn-secondary" type="button" onclick="editSavedOutput(${idx})">Edit</button>
@@ -849,5 +865,6 @@ function connectTranscriptSocket(){
   <div id="mbsResults" aria-live="polite"></div>
 </dialog>
 <script src="/static/js/mbs-review.js"></script>
+<script type="module" src="/static/js/mbs-catalogue.mjs"></script>
 </body>
 </html>
