@@ -214,9 +214,11 @@
             <label for="outputBox">Output</label>
             <div class="output-text" id="outputBox">Output will appear here...</div>
             <section aria-label="Medicare billing suggestions">
-              <strong>Medicare items for this consult</strong>
+              <label><input id="mbsEnabled" type="checkbox" role="switch" checked> Automatic Medicare suggestions</label>
+              <div id="mbsAutomatic">
               <p id="mbsSummary" role="status">Suggestions appear as you document the service.</p>
               <div id="mbsCandidates"></div>
+              </div>
               <details id="mbsDirectory"><summary>Search the full Medicare schedule</summary>
                 <label>Schedule effective <select id="mbsEdition"><option>2026-11-01</option><option>2027-01-01</option></select></label>
                 <label>Item number or descriptor <input id="mbsQuery" type="search" placeholder="e.g. 11505 or spirometry"></label>

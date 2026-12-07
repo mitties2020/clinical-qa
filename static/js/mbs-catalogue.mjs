@@ -58,6 +58,10 @@ export function suggest(catalogue,note) {
 function initialise() {
   const el=id=>document.getElementById(id);
   const edition=el('mbsEdition'), query=el('mbsQuery'), summary=el('mbsSummary');
+  const toggle=el('mbsEnabled'), preference='vividmedi.mbs.autoEnabled';
+  try {toggle.checked=localStorage.getItem(preference)!=='off';} catch {}
+  el('mbsAutomatic').hidden=!toggle.checked;
+  let activation=0;
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Perth',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   edition.value=today>='2027-01-01'?'2027-01-01':'2026-11-01';
   let catalogue, pending, generation=0, last='', shown=15, timer;
@@ -96,12 +100,14 @@ function initialise() {
     return pending;
   }
   async function update(){
+    if(!toggle.checked)return;
+    const session=activation;
     const raw=el('clinicalInput').value.trim(), output=el('outputBox').textContent.trim();
     const note=raw || (/^(Output |Saved note )/.test(output)?'':output);
     const key=edition.value+'|'+note;last=key;
     const target=el('mbsCandidates');target.replaceChildren();
     if(!note){summary.textContent='Suggestions appear as you document the service.';return;}
-    if(!await load() || last!==key)return;
+    if(!await load() || last!==key || session!==activation)return;
     const hits=suggest(catalogue,note);
     const attendance=hits.some(c=>c.score===120);
     const missing=attendance?'':' For a time-based item, document the actual in-room attendance minutes separately from procedure time.';
@@ -109,16 +115,26 @@ function initialise() {
     for(const hit of hits)item(hit.row,target,hit.reason);
   }
   window.vividMbsDraft=async note=>{
+    if(!toggle.checked)return null;
+    const session=activation;
     const version=edition.value;
-    if(!await load() || edition.value!==version)return null;
+    if(!await load() || edition.value!==version || session!==activation)return null;
     return {edition:version,codes:suggest(catalogue,note).map(c=>c.row.ItemNum)};
   };
-  function schedule(){clearTimeout(timer);timer=setTimeout(update,300);}
+  function schedule(){clearTimeout(timer);if(toggle.checked)timer=setTimeout(update,300);}
+  toggle.addEventListener('change',()=>{
+    activation++;
+    clearTimeout(timer);
+    try {localStorage.setItem(preference,toggle.checked?'on':'off');} catch {}
+    el('mbsAutomatic').hidden=!toggle.checked;
+    el('mbsCandidates').replaceChildren();
+    if(toggle.checked)update();
+  });
   el('clinicalInput').addEventListener('input',schedule);
   new MutationObserver(schedule).observe(el('outputBox'),{childList:true,subtree:true,characterData:true});
   // Dictation and saved-note restoration can assign textarea.value without an input event.
   let previous=el('clinicalInput').value;
-  setInterval(()=>{const value=el('clinicalInput').value;if(value!==previous){previous=value;schedule();}},700);
+  setInterval(()=>{if(!toggle.checked)return;const value=el('clinicalInput').value;if(value!==previous){previous=value;schedule();}},700);
   edition.addEventListener('change',()=>{generation++;pending=null;catalogue=null;shown=15;search();load();update();});
   el('mbsDirectory').addEventListener('toggle',()=>{if(el('mbsDirectory').open)load();});
   query.addEventListener('input',()=>{shown=15;search();});
