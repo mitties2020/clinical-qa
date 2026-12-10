@@ -55,6 +55,11 @@ window.VIVID_LECTURES = {
     "thyroid": [
       { id: "JL-l-7tIthU", title: "Thyroid disease in pregnancy", channel: "Mater (sMater, Dr Jo Laurie)", note: "Levothyroxine adjustment, targets and referral in pregnancy." }
     ],
+    "iron-fatigue": [
+      { id: "YZKeUqQfTUQ", title: "E121 – Iron deficiency without anaemia", channel: "Australian Prescriber", note: "Australian podcast-lecture on treating a low ferritin when the Hb is still normal, and choosing oral vs IV iron. Directly relevant to the tired patient in clinic." },
+      { id: "Nh8lvOW3ooA", title: "Anemia Lesson 2 – Interpreting the Iron Panel", channel: "Strong Medicine (Stanford)", note: "How to read ferritin, transferrin/TSAT and iron studies, including the acute-phase ferritin trap." },
+      { id: "NSJeVk9Sgo4", title: "Low iron explained: iron deficiency anaemia", channel: "Doctor O'Donovan", note: "Short, clear overview of causes, symptoms and treatment; also a good patient-level explainer." }
+    ],
     "rural-gp": [
       { id: "rpCltFfbYFE", title: "A day in the life of a rural GP (Mallacoota, RVTS)", channel: "Dr Mubashar Sherazi", note: "A remote GP training through RVTS shows what a rural day looks like." },
       { id: "Dd3dLGMrmQU", title: "ACRRM member story – Dr Rebecca Devitt (Mudgee)", channel: "ACRRM", note: "A rural generalist on building a broad rural practice." },
@@ -100,6 +105,25 @@ window.VIVID_LECTURES = {
     ],
     "anaphylaxis": [
       { id: "QuL4ENOvl58", title: "Recognising and treating anaphylaxis – why adrenaline, not antihistamines", channel: "Food Allergy Canada (Dr Wade Watson)", note: "Recognition and why adrenaline comes first. Pitched broadly, so it's also useful for patient education." }
+    ],
+    "sepsis": [
+      { id: "3EVpyBORw5Y", title: "Sepsis and Septic Shock", channel: "Strong Medicine (Stanford)", note: "Recognition, the lactate and fluid logic, antibiotics and when to start vasopressors: the core of the first hour before ETS advice and retrieval." },
+      { id: "vgvtqLTvxlU", title: "Sepsis | The High-Risk EM Course", channel: "The Center for Medical Education", note: "ED-focused talk on the sick septic patient and the traps in early recognition." },
+      { id: "Rxr1x25kAbs", title: "Understanding Sepsis (explained clearly)", channel: "Rhesus Medicine", note: "Short pathophysiology and definitions refresher (SIRS, qSOFA, septic shock)." }
+    ],
+    "seizure": [
+      { id: "J32H0T1Bp1I", title: "Managing status epilepticus – Neurology Masterclass", channel: "Medmastery", note: "Tight, practical walkthrough of the benzodiazepine-then-second-line timeline." },
+      { id: "4Gt8PD1JGsA", title: "Seizure and Status Epilepticus: ED patient guidelines", channel: "FERNE", note: "Fuller lecture from the neurological-emergencies education foundation: doses, timing and refractory status." },
+      { id: "8wVeLn5uKgw", title: "Status Epilepticus: emergency treatment step by step", channel: "MedNerd (Dr Waqas Fazal)", note: "Quick stepwise management refresher." }
+    ],
+    "breathless": [
+      { id: "xNJ8ALMjZ7A", title: "An Approach to Acute Dyspnea", channel: "Strong Medicine (Stanford)", note: "A structured way to sort the breathless patient (cardiac vs respiratory vs other) with limited tests to hand." },
+      { id: "54W0g6Um_4k", title: "Acute Respiratory Distress (Rapid Response Calls)", channel: "Strong Medicine (Stanford)", note: "The crashing breathless patient: immediate stabilisation priorities before transfer." }
+    ],
+    "delirium": [
+      { id: "nphDKgi3HXo", title: "An Approach to Altered Mental Status (e.g. delirium)", channel: "Strong Medicine (Stanford)", note: "A broad, structured approach to the confused patient and finding the precipitant." },
+      { id: "DpQOvOEnFN4", title: "Delirium: Prevention, Assessment and Management (2023)", channel: "Canadian Coalition for Seniors Mental Health", note: "Guideline-based talk on screening, precipitants and non-drug-first management." },
+      { id: "nG2pjJdP8tY", title: "Confusion Assessment Method (CAM)", channel: "Inova", note: "Short demo of the CAM screening tool for bedside delirium detection." }
     ],
     "febrile-child": [
       { id: "CICjxkz453s", title: "Approach to Fever", channel: "OPENPediatrics (Boston Children's)", note: "Fever physiology and a structured approach to evaluating and managing the febrile child." }
