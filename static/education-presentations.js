@@ -910,8 +910,8 @@ window.VIVID_PRESENTATIONS = {
       keyFacts: [
         "Lactate ≥2 mmol/L is abnormal; ≥4 mmol/L marks high risk. Point-of-care lactate is especially useful in rural settings (ACSQHC standard).",
         "qSOFA (RR ≥22, altered mentation, SBP ≤100) flags risk but is not sensitive enough to exclude sepsis.",
-        "Antimicrobials promptly: within 60 minutes when sepsis with shock or high risk is recognised.",
-        "Fluids: 500 mL crystalloid boluses with reassessment after each (adults); target MAP ≥65 mmHg, urine output ≥0.5 mL/kg/h.",
+        "Antimicrobials within 60 minutes when sepsis with shock or high risk is recognised. Undifferentiated adult regimen (NSW CEC / TG: Antibiotic): gentamicin 4–7 mg/kg IV single dose (ideal body weight) PLUS ceftriaxone 2 g IV; add vancomycin 25–30 mg/kg IV (actual weight) if MRSA, a line, or skin/soft-tissue source; add metronidazole 500 mg IV for a biliary/GI source.",
+        "Fluids: 0.9% sodium chloride 500 mL IV boluses, reassessing after each (chest, JVP, SpO2); usual initial target ~30 mL/kg (≈2 L in a 70 kg adult). Target MAP ≥65 mmHg, urine output ≥0.5 mL/kg/h.",
         "Two sets of blood cultures before antibiotics only if it doesn't delay them."
       ],
       approach: [
@@ -925,10 +925,10 @@ window.VIVID_PRESENTATIONS = {
         "Cultures, lactate, FBC, UEC, LFT, glucose, coags, urine, CXR; consider pregnancy test."
       ],
       management: [
-        "Empirical antibiotics per eTG for the likely source (unknown source in shock: per eTG severe sepsis regimen).",
-        "Fluid boluses with reassessment; early ETS involvement for vasopressors if hypotension persists after 20–30 mL/kg.",
-        "Source control (drain abscess, remove catheter); review antibiotics within 48 h.",
-        "Document 'suspected sepsis' and handover clearly for retrieval."
+        "Give oxygen, IV/IO access, and the first antibiotics within the hour. Unknown-source adult regimen: gentamicin 4–7 mg/kg IV single dose (ideal body weight) PLUS ceftriaxone 2 g IV. Add vancomycin 25–30 mg/kg IV (actual weight) for MRSA, line or skin source; add metronidazole 500 mg IV for a biliary/GI source. Known source: use the source-specific regimen (e.g. pneumonia, pyelonephritis, cellulitis, meningitis items).",
+        "Fluid: 0.9% sodium chloride 500 mL IV boluses, reassessing after each; aim ~30 mL/kg initially. Call ETS early for vasopressors (noradrenaline) if MAP <65 mmHg persists after ~30 mL/kg.",
+        "Source control (drain an abscess, remove an infected line/catheter); two sets of blood cultures before antibiotics only if it doesn't delay them; review antibiotics against cultures within 48 h.",
+        "Document 'suspected sepsis', the time of the first antibiotic dose, and hand over clearly for retrieval."
       ],
       redFlags: [
         "Hypotension, lactate ≥4, altered mental state, RR ≥25, SpO2 <92%, mottling, oliguria, purpuric rash, pain out of proportion (necrotising fasciitis)."
@@ -939,11 +939,12 @@ window.VIVID_PRESENTATIONS = {
         "Tachycardia may be blunted by beta-blockers. Look at the whole picture."
       ],
       kalbarri: [
-        "Start antibiotics before the retrieval team arrives. Water-related wounds may need extra cover (Vibrio in saltwater): check eTG."
+        "Start antibiotics before the retrieval team arrives. For a saltwater-related wound source add doxycycline 100 mg IV/PO for Vibrio cover — see Marine stings and wounds."
       ],
       procedures: ["io-access"],
       sources: [
         { title: "ACSQHC – Sepsis Clinical Care Standard (2022)", url: "https://www.safetyandquality.gov.au/standards/clinical-care-standards/sepsis-clinical-care-standard" },
+        { title: "NSW CEC – Adult Sepsis Pathway and Antibiotic Guideline", url: "https://www.cec.health.nsw.gov.au/keep-patients-safe/sepsis" },
         { title: "Therapeutic Guidelines – Antibiotic (eTG complete)", url: "https://www.tg.org.au" }
       ]
     },
@@ -974,7 +975,7 @@ window.VIVID_PRESENTATIONS = {
       ],
       management: [
         "Analgesia (IV opioid ± paracetamol), antiemetic, IV fluids, nil by mouth, catheter if unwell.",
-        "Bowel obstruction: NGT and fluids; perforation/peritonitis: antibiotics per eTG; ETS and surgical referral.",
+        "Bowel obstruction: NGT and IV fluids. Perforation/peritonitis: resuscitate, nil by mouth, and give IV antibiotics for an intra-abdominal source — ceftriaxone 1 g IV daily (or gentamicin 4–7 mg/kg IV) PLUS metronidazole 500 mg IV 12-hourly, adding ampicillin 2 g IV 6-hourly for enterococcal cover if unwell; ETS and surgical referral.",
         "Repeat examination within a few hours if discharging, with explicit return advice."
       ],
       redFlags: [
@@ -1006,7 +1007,7 @@ window.VIVID_PRESENTATIONS = {
         "Ottawa SAH rule (alert patients, new severe atraumatic headache peaking within 1 h): investigate if age ≥40, neck pain/stiffness, witnessed LOC, onset with exertion, thunderclap (instant peak), or limited neck flexion.",
         "Non-contrast CT within 6 h of onset (modern scanner, expert read) is highly sensitive for SAH.",
         "GCA: age >50, new headache, jaw claudication, scalp tenderness, visual symptoms, raised ESR/CRP. Start prednisolone the same day (higher or IV doses if visual loss) and get temporal artery biopsy/US within 1–2 weeks.",
-        "Suspected bacterial meningitis: don't delay antibiotics for CT or LP (ceftriaxone plus dexamethasone per eTG).",
+        "Suspected bacterial meningitis: give antibiotics before CT/LP, don't wait. Adult: dexamethasone 10 mg IV just before or with ceftriaxone 2 g IV (then 12-hourly); add benzylpenicillin or amoxicillin/ampicillin 2 g IV for Listeria if >50 years, pregnant or immunocompromised; add aciclovir 10 mg/kg IV if encephalitis is possible. Child ≥2 months: ceftriaxone 50 mg/kg (max 2 g) IV plus dexamethasone 0.15 mg/kg (max 10 mg) IV. In the community before transfer: benzylpenicillin (adult 2.4 g; child 60 mg/kg) IV, or IM if no IV access.",
         "Migraine: aspirin 900–1000 mg or NSAID plus metoclopramide 10 mg; triptan if no vascular disease; avoid opioids."
       ],
       approach: [
@@ -1035,6 +1036,7 @@ window.VIVID_PRESENTATIONS = {
       procedures: [],
       sources: [
         { title: "Therapeutic Guidelines – Neurology / Antibiotic (eTG complete)", url: "https://www.tg.org.au" },
+        { title: "RCH Melbourne – Meningitis and encephalitis CPG", url: "https://www.rch.org.au/clinicalguide/guideline_index/Meningitis_and_encephalitis/" },
         { title: "NSW ACI Emergency Care Institute – clinical tools", url: "https://aci.health.nsw.gov.au/networks/eci/clinical/tools" }
       ]
     },
@@ -1515,7 +1517,8 @@ window.VIVID_PRESENTATIONS = {
         "Imaging for foreign body (may need Geraldton); bloods only if systemic."
       ],
       management: [
-        "Hot water, analgesia, wound exploration and irrigation, remove fragments, leave stingray wounds open or loosely closed, antibiotics per eTG for contaminated marine wounds."
+        "Hot water, analgesia, wound exploration and irrigation, remove fragments, leave stingray/penetrating wounds open or only loosely closed.",
+        "Antibiotics for an infected or high-risk marine wound must cover skin flora AND marine gram-negatives. Oral adult: flucloxacillin 500 mg (child 12.5 mg/kg) PO 6-hourly (or cephalexin) PLUS doxycycline 100 mg PO 12-hourly (or ciprofloxacin). Severe/systemic: ceftriaxone 2 g IV daily PLUS doxycycline 100 mg IV/PO 12-hourly (covers Vibrio and Aeromonas); discuss with ETS. Review at 48 h — stingray wounds commonly get infected."
       ],
       redFlags: [
         "Penetrating chest/abdominal wound, severe delayed generalised pain with hypertension (Irukandji-like), spreading infection, systemic toxicity."
@@ -1531,7 +1534,8 @@ window.VIVID_PRESENTATIONS = {
       sources: [
         { title: "NSW ACI ECI – Non-venomous marine stings", url: "https://aci.health.nsw.gov.au/networks/eci/clinical/tools/non-venomous-marine-stings" },
         { title: "NSW ACI ECI – Venomous marine stings", url: "https://aci.health.nsw.gov.au/networks/eci/clinical/tools/venomous-marine-stings" },
-        { title: "Berling & Isbister – Marine envenomations (Aust Fam Physician 2015)", url: "https://www.racgp.org.au/afp/2015/january-february/marine-envenomations" }
+        { title: "Berling & Isbister – Marine envenomations (Aust Fam Physician 2015)", url: "https://www.racgp.org.au/afp/2015/january-february/marine-envenomations" },
+        { title: "Foote et al – Australian Mid-West Coastal Marine Wound Infections Study (AFP 2017; Carnarvon & Exmouth)", url: "https://www.racgp.org.au/afp/2017/december/marine-infections-study" }
       ]
     },
 
@@ -1743,7 +1747,7 @@ window.VIVID_PRESENTATIONS = {
       ],
       management: [
         "Irrigate (tap water is as good as saline), debride, close with glue, strips or sutures depending on site and tension.",
-        "Antibiotics not routine; consider for bites, hand wounds, water-contaminated wounds and immunocompromised patients per eTG."
+        "Antibiotics are not routine for clean wounds. Bites, hand wounds or immunocompromised: amoxicillin+clavulanate 875/125 mg PO 12-hourly (child 22.5 mg/kg of the amoxicillin component 12-hourly) — 5 days as prophylaxis, 5–10 days if already infected. Penicillin allergy: metronidazole 400 mg PO 12-hourly PLUS doxycycline 100 mg PO 12-hourly. Severe/for IV: amoxicillin+clavulanate 1.2 g IV 8-hourly. Water-contaminated wounds: see Marine stings and wounds for Vibrio/Aeromonas cover."
       ],
       redFlags: [
         "Tendon or nerve injury, joint penetration, arterial bleeding, high-pressure injection, fight bite over MCP joint, wounds near the eye."
@@ -1877,7 +1881,8 @@ window.VIVID_PRESENTATIONS = {
       ],
       management: [
         "Low risk: analgesia, fluids, no antibiotics.",
-        "High risk: treat GAS per ARF/RHD guideline, treat impetigo, check for ARF features at follow-up."
+        "High risk (treat for Strep A): benzathine benzylpenicillin G IM single dose (≥20 kg/adult 1 200 000 units; 10–<20 kg 600 000 units; <10 kg 450 000 units) is first line. Oral alternative: phenoxymethylpenicillin 500 mg (child 15 mg/kg up to 500 mg) PO 12-hourly for 10 days. Penicillin hypersensitivity (rash): cefalexin 1 g (child 25 mg/kg up to 1 g) PO 12-hourly for 10 days. Anaphylaxis to penicillin: azithromycin 500 mg (child 12 mg/kg up to 500 mg) PO daily for 5 days.",
+        "Treat coexisting skin sores, and review for ARF features (migratory arthritis, carditis, chorea) at follow-up."
       ],
       redFlags: [
         "Stridor, drooling, trismus, unilateral bulge, inability to swallow fluids, toxic appearance."
@@ -1919,7 +1924,7 @@ window.VIVID_PRESENTATIONS = {
         "Dipstick (nitrites more specific than leucocytes), MSU culture for men, pregnancy, children, pyelonephritis, recurrence or failure."
       ],
       management: [
-        "Empirical antibiotic, adjust to culture; pyelonephritis per eTG (oral if well; IV and transfer if systemically unwell or vomiting).",
+        "Cystitis: use a keyFacts regimen and adjust to culture. Acute pyelonephritis (per eTG) — oral if well enough to stay: trimethoprim 300 mg daily, cefalexin 500 mg 6-hourly, amoxicillin+clavulanate 875/125 mg 12-hourly, or ciprofloxacin 500 mg 12-hourly, for 7–10 days (not nitrofurantoin — it doesn't reach the kidney). Systemically unwell, vomiting or pregnant: gentamicin 4–7 mg/kg IV single dose (ideal body weight) OR ceftriaxone 1 g IV daily, give fluids, step down to oral on sensitivities, and transfer.",
         "Recurrent UTI: behavioural measures, consider vaginal oestrogen post-menopause, prophylaxis per eTG."
       ],
       redFlags: [
@@ -1949,7 +1954,7 @@ window.VIVID_PRESENTATIONS = {
       keyFacts: [
         "Mild cellulitis (per eTG): cefalexin 500 mg 6-hourly or flucloxacillin 500 mg 6-hourly, usually 5 days; extend if not improving.",
         "Abscess: incision and drainage is the main treatment; add antibiotics if surrounding cellulitis, systemic features, immunocompromise, face/hand or very young/old.",
-        "Water-associated wounds need additional cover for water organisms (check eTG regimen for saltwater vs freshwater).",
+        "Water-associated wounds need extra cover for water organisms — see Marine stings and wounds (add doxycycline for saltwater Vibrio; ciprofloxacin for freshwater Aeromonas).",
         "Necrotising infection: pain out of proportion, rapid spread, bullae, crepitus, skin anaesthesia, systemic toxicity: urgent surgical debridement."
       ],
       approach: [
@@ -1962,7 +1967,7 @@ window.VIVID_PRESENTATIONS = {
         "Usually clinical; swab pus; bloods and cultures if unwell; bedside US to find hidden abscess if trained."
       ],
       management: [
-        "Elevate, analgesia, antibiotics per eTG, review in 24–48 h; IV if moderate–severe or failing oral therapy.",
+        "Elevate and give analgesia. Mild/non-purulent: cefalexin 500 mg (child 12.5 mg/kg) PO 6-hourly, or flucloxacillin 500 mg PO 6-hourly, for 5 days (extend if slow). Moderate–severe or failing oral: flucloxacillin 2 g (child 50 mg/kg up to 2 g) IV 6-hourly, or cefazolin 2 g IV 8-hourly; use vancomycin instead if MRSA risk or severe penicillin allergy. Review in 24–48 h.",
         "Bilateral 'cellulitis' is rarely cellulitis: think stasis dermatitis."
       ],
       redFlags: [
@@ -2084,7 +2089,7 @@ window.VIVID_PRESENTATIONS = {
       keyFacts: [
         "OE: tragal tenderness and canal oedema; treat with aural toilet plus topical antibiotic-steroid drops for about 7 days; use a wick if the canal is swollen shut.",
         "If the drum is perforated or can't be seen, use non-ototoxic drops (e.g. ciprofloxacin-based).",
-        "AOM: analgesia for all; antibiotics selectively per eTG (e.g. <2 years with bilateral AOM, otorrhoea, systemic illness, or high-risk populations).",
+        "AOM: analgesia for all. Antibiotics for <6 months, <2 years with bilateral AOM, perforation/otorrhoea, systemic illness, or high-risk (Aboriginal and Torres Strait Islander) children. Amoxicillin 15 mg/kg (max 500 mg; up to 30 mg/kg, max 1 g, in high-risk children or recent amoxicillin) PO 8-hourly; usual duration 5 days (7 days if <2 years, perforation or high-risk). Fails at 48–72 h or recent amoxicillin: amoxicillin+clavulanate. Penicillin allergy: cefuroxime, or azithromycin if anaphylaxis.",
         "Malignant (necrotising) otitis externa: older diabetic, severe pain, granulation tissue at bony-cartilaginous junction, cranial nerve palsies."
       ],
       approach: [
@@ -2098,7 +2103,8 @@ window.VIVID_PRESENTATIONS = {
       ],
       management: [
         "OE: keep dry, drops, review if not settling in 1 week; antifungal drops for otomycosis (fluffy debris).",
-        "CSOM: dry mopping and topical ciprofloxacin per guidelines; ENT and audiology referral."
+        "CSOM: dry mopping and topical ciprofloxacin per guidelines; ENT and audiology referral.",
+        "AOM needing antibiotics: amoxicillin 15 mg/kg (max 500 mg) PO 8-hourly for 5 days (7 days if <2 years, perforation or high-risk); switch to amoxicillin+clavulanate if no better at 48–72 h."
       ],
       redFlags: [
         "Mastoid swelling or protruding ear, facial palsy, severe pain in an older diabetic, headache or neck stiffness."
@@ -2112,7 +2118,8 @@ window.VIVID_PRESENTATIONS = {
       ],
       procedures: [],
       sources: [
-        { title: "Therapeutic Guidelines – Antibiotic (eTG complete)", url: "https://www.tg.org.au" }
+        { title: "Therapeutic Guidelines – Antibiotic (eTG complete)", url: "https://www.tg.org.au" },
+        { title: "RCH Melbourne – Acute otitis media CPG", url: "https://www.rch.org.au/clinicalguide/guideline_index/Acute_otitis_media/" }
       ]
     },
 
@@ -2225,7 +2232,7 @@ window.VIVID_PRESENTATIONS = {
         "Joint aspirate: Gram stain, culture, cell count, crystals; FBC, CRP, urate, blood cultures; X-ray if available."
       ],
       management: [
-        "Suspected septic arthritis: aspirate, then antibiotics per eTG and urgent orthopaedic referral for washout.",
+        "Suspected septic arthritis: aspirate the joint first (Gram stain, culture, cell count, crystals), then start empirical antibiotics and arrange urgent orthopaedic referral for washout. Adult: flucloxacillin 2 g (child 50 mg/kg up to 2 g) IV 6-hourly; add vancomycin 25–30 mg/kg IV if MRSA risk, severe penicillin allergy or a prosthetic joint; add ceftriaxone 2 g IV daily if gonococcal or Gram-negative cover is needed (young sexually active, elderly, immunocompromised).",
         "Gout: treat the flare; start or adjust urate-lowering therapy with flare prophylaxis once settled (allopurinol is no longer routinely delayed)."
       ],
       redFlags: [

@@ -88,7 +88,8 @@ window.VIVID_LECTURES = {
       { id: "aZG9KSVUj_M", title: "Guest Lecture – Vertigo (Dr Peter Johns)", channel: "Kings of County EM", note: "Dr Johns teaching vertigo with real-time feedback on performing HINTS." }
     ],
     "diabetes-emergency": [
-      { id: "5vV2rqSLtLU", title: "Diabetic Ketoacidosis (DKA)", channel: "Strong Medicine (Stanford)", note: "Presentation, causes and management of DKA, with a comparison to HHS." }
+      { id: "5vV2rqSLtLU", title: "Diabetic Ketoacidosis (DKA)", channel: "Strong Medicine (Stanford)", note: "Presentation, causes and management of DKA, with a comparison to HHS." },
+      { id: "SPUQUTUeukU", title: "The Sick DKA Patient", channel: "CriticalCareNow", note: "Case-based ED walkthrough of the genuinely sick DKA patient: fluids, potassium, insulin timing and the common pitfalls." }
     ],
     "asthma": [
       { id: "4fMM6qTa7bY", title: "Asthma and COPD: Acute Exacerbations", channel: "Strong Medicine (Stanford)", note: "Recognising and treating exacerbations, including peak flow and when antibiotics help." }
@@ -98,10 +99,12 @@ window.VIVID_LECTURES = {
       { id: "4fMM6qTa7bY", title: "Asthma and COPD: Acute Exacerbations", channel: "Strong Medicine (Stanford)", note: "Side-by-side approach to both exacerbations." }
     ],
     "af": [
-      { id: "_IXv8-5C9NA", title: "Rate vs. Rhythm Control in AF", channel: "Harvard Medical School Continuing Education", note: "How to choose rate or rhythm control for an individual patient." }
+      { id: "_IXv8-5C9NA", title: "Rate vs. Rhythm Control in AF", channel: "Harvard Medical School Continuing Education", note: "How to choose rate or rhythm control for an individual patient." },
+      { id: "WSyJl9GGkXE", title: "Episode 20: Atrial Fibrillation", channel: "EM Cases", note: "Long but authoritative ED deep-dive: rate vs rhythm, when to cardiovert, and stroke-risk/anticoagulation decisions." }
     ],
     "stroke": [
-      { id: "-idw58Yo4Do", title: "Stroke Diagnosis and Treatment", channel: "Rhesus Medicine", note: "Exam findings, the role of imaging, and acute and long-term treatment of ischaemic and haemorrhagic stroke." }
+      { id: "-idw58Yo4Do", title: "Stroke Diagnosis and Treatment", channel: "Rhesus Medicine", note: "Exam findings, the role of imaging, and acute and long-term treatment of ischaemic and haemorrhagic stroke." },
+      { id: "NKzOpx8y3Kg", title: "Stroke: Complete Clinical Masterclass", channel: "Clinical Horizon", note: "Fuller walkthrough of thrombolysis, thrombectomy and ICH/SAH — the decisions you make around ETS/stroke-service contact." }
     ],
     "anaphylaxis": [
       { id: "QuL4ENOvl58", title: "Recognising and treating anaphylaxis – why adrenaline, not antihistamines", channel: "Food Allergy Canada (Dr Wade Watson)", note: "Recognition and why adrenaline comes first. Pitched broadly, so it's also useful for patient education." }
