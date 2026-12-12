@@ -207,11 +207,24 @@
             <div class="action-buttons">
               <button class="btn btn-primary" id="convertBtn" type="button">Convert to Notes</button>
               <button class="btn btn-secondary" id="clearInputBtn" type="button">Clear</button>
+              <button class="btn btn-secondary" id="openMbs" type="button">Review Medicare items</button>
             </div>
           </div>
           <div class="output-wrapper">
             <label for="outputBox">Output</label>
             <div class="output-text" id="outputBox">Output will appear here...</div>
+            <section aria-label="Medicare billing suggestions">
+              <label><input id="mbsEnabled" type="checkbox" role="switch" checked> Automatic Medicare suggestions</label>
+              <div id="mbsAutomatic">
+              <p id="mbsSummary" role="status">Suggestions appear as you document the service.</p>
+              <div id="mbsCandidates"></div>
+              </div>
+              <details id="mbsDirectory"><summary>Search the full Medicare schedule</summary>
+                <label>Schedule effective <select id="mbsEdition"><option>2026-11-01</option><option>2027-01-01</option></select></label>
+                <label>Item number or descriptor <input id="mbsQuery" type="search" placeholder="e.g. 11505 or spirometry"></label>
+                <div id="mbsHits"></div><button type="button" class="btn btn-secondary" id="mbsMore" hidden>Show more</button>
+              </details>
+            </section>
             <div class="action-buttons output-actions">
               <button class="btn btn-primary" id="completeConsultBtn" type="button">Complete Consult</button>
               <button class="btn btn-secondary" id="editOutputBtn" type="button">Edit</button>
@@ -604,6 +617,11 @@ function completeCurrentConsult(){
     expanded:false
   };
   savedOutputs.unshift(item);
+  const billingText=document.getElementById("clinicalInput").value.trim() || output;
+  window.vividMbsDraft?.(billingText).then(draft=>{
+    const saved=savedOutputs.find(entry=>entry.id===item.id);
+    if(saved && draft){saved.billingDraft=draft;persistSavedOutputs();renderSavedOutputs();}
+  });
   savedOutputs=savedOutputs.slice(0,60);
   persistSavedOutputs();
   if(patient){
@@ -696,6 +714,7 @@ function renderSavedOutputs(){
       </button>
       <div class="saved-note-content">
         <div class="saved-note-text">${escapeHtml(item.content)}</div>
+        ${item.billingDraft?.codes?.length ? '<p>Medicare candidates · '+escapeHtml(item.billingDraft.edition)+' · '+escapeHtml(item.billingDraft.codes.join(', '))+'</p>' : ''}
         <div class="saved-note-actions">
           <button class="btn btn-secondary" type="button" onclick="copySavedOutput(${idx})">Copy</button>
           <button class="btn btn-secondary" type="button" onclick="editSavedOutput(${idx})">Edit</button>
@@ -831,5 +850,23 @@ function connectTranscriptSocket(){
 <script src="../static/education-procedures.js?v=20261130" defer></script>
 <script src="../static/education-lectures.js?v=20261201b" defer></script>
 <script src="../static/education.js?v=20261206-cpd" defer></script>
+<dialog id="mbsReview" aria-labelledby="mbsHeading" style="max-width:min(38rem,90vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:1.4rem">
+  <h2 id="mbsHeading">Medicare billing review</h2>
+  <p>Kalbarri PFP · MM6 · weekday, face-to-face clinic care. Reference schedule checked 8 December 2026.</p>
+  <form id="mbsForm">
+    <label>Billing for the attendance
+      <select name="billing" required><option value="">Choose billing</option><option value="bulk">Bulk billed</option><option value="private">Private fee</option></select>
+    </label>
+    <p><label>Minutes of distinct general attendance with the patient (exclude procedure time)
+      <input type="number" name="minutes" min="0" step="any" max="1440" placeholder="e.g. 15">
+    </label></p>
+    <label><input type="checkbox" name="eligible"> Eligible Medicare outpatient, active PFP provider number at this MM6 site, and a distinct general attendance for which no more specific item applies.</label>
+    <p><button type="submit" class="btn btn-primary">Check items</button>
+    <button id="closeMbs" type="button" class="btn btn-secondary">Close</button></p>
+  </form>
+  <div id="mbsResults" aria-live="polite"></div>
+</dialog>
+<script src="/static/js/mbs-review.js"></script>
+<script type="module" src="/static/js/mbs-catalogue.mjs"></script>
 </body>
 </html>
