@@ -193,10 +193,29 @@
     return { schema_version: STUDYMATE_SCHEMA, title: data.topic, status: "AI draft",
       generated_on: meta("Generated"), source: { title: meta("Source"), url: meta("Source URL"), input_truncated: /^Partial source/.test(meta("Input coverage")) }, sections: sections };
   }
-  function validateStudyMate(data) {
+  function studyMateCategories() {
+    const d = window.VIVID_PRESENTATIONS;
+    return Array.from(new Set(((d && d.categories) || []).concat(STUDYMATE_CATEGORY)));
+  }
+  function studyMateParent(kind, id) {
+    const d = kind === "presentations" ? window.VIVID_PRESENTATIONS : kind === "procedures" ? window.VIVID_PROCEDURES : null;
+    return d && Array.isArray(d.items) ? d.items.find(function (it) { return it.id === id; }) : null;
+  }
+  function validateStudyMate(data, restoring) {
     if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid lesson file.");
     if (data.schema_version !== STUDYMATE_SCHEMA) data = legacyStudyMate(data);
     if (data.status !== "AI draft") throw new Error("Only completed StudyMate GP lesson drafts can be imported.");
+    const category = data.category == null ? STUDYMATE_CATEGORY : studyMateString(data.category, 100, "destination category");
+    if (!restoring && !studyMateCategories().includes(category)) throw new Error("Unknown Education destination category. Select a current VividMedi category.");
+    let parentKind = "", parentId = "";
+    if (data.parent_kind || data.parent_id) {
+      parentKind = studyMateString(data.parent_kind, 20, "topic type");
+      parentId = studyMateString(data.parent_id, 100, "topic ID");
+      if (!["presentations","procedures"].includes(parentKind) || !/^[a-z0-9_-]+$/i.test(parentId)) throw new Error("Invalid linked topic.");
+      const parent = studyMateParent(parentKind, parentId);
+      if (!restoring && !parent) throw new Error("Linked topic is not available. Select another topic or a standalone lesson in StudyMate.");
+      if (!restoring && parentKind === "presentations" && parent && parent.category !== category) throw new Error("The selected topic belongs to a different category.");
+    }
     const source = data.source;
     if (!source || typeof source !== "object" || typeof source.input_truncated !== "boolean") throw new Error("Missing source information.");
     const generated = studyMateString(data.generated_on, 10, "lesson date");
@@ -209,7 +228,7 @@
       count += sections[field[0]].length;
     });
     if (count > 65000) throw new Error("Lesson content is too long.");
-    return { schema_version: STUDYMATE_SCHEMA, title: studyMateString(data.title, 300, "title"), status: "AI draft",
+    return { schema_version: STUDYMATE_SCHEMA, title: studyMateString(data.title, 300, "title"), status: "AI draft", category: category, parent_kind: parentKind, parent_id: parentId,
       generated_on: generated, source: { title: studyMateString(source.title, 500, "source title"), url: studyMateURL(source.url), input_truncated: source.input_truncated }, sections: sections };
   }
   function storedStudyMate(data) {
@@ -218,7 +237,7 @@
     return data.slice(0, 100).flatMap(function (entry) {
       try {
         if (!entry || typeof entry.id !== "string" || !/^studymate-[a-z0-9]+$/i.test(entry.id) || seen.has(entry.id)) return [];
-        const lesson = validateStudyMate(entry);
+        const lesson = validateStudyMate(entry, true);
         seen.add(entry.id);
         return [Object.assign(lesson, { id: entry.id })];
       } catch (e) { return []; }
@@ -226,8 +245,8 @@
   }
   function studyMatePresentation(lesson) {
     const s = lesson.sections;
-    return { id: lesson.id, title: lesson.title, category: STUDYMATE_CATEGORY,
-      tags: ["StudyMate", "veteran", "DVA", "rural GP", "Kalbarri"], overview: "AI-generated educational draft — source and clinical guidance require verification.",
+    return { id: lesson.id, title: lesson.title, category: lesson.category || STUDYMATE_CATEGORY,
+      tags: ["StudyMate", "rural GP", "Kalbarri"].concat(lesson.category === STUDYMATE_CATEGORY ? ["veteran", "DVA"] : []), overview: "AI-generated educational draft — source and clinical guidance require verification.",
       keyFacts: s.takeaways, patho: s.clinical_context, approach: s.assessment, redFlags: s.red_flags,
       investigations: s.investigations, management: s.management, veteranCare: s.veteran_care, dva: s.dva,
       kalbarri: s.rural_care, followUp: s.follow_up, scenario: s.case, recall: s.recall, verify: s.verification,
@@ -246,8 +265,9 @@
     try {
       const lesson = validateStudyMate(JSON.parse(await file.text()));
       if (state.studyMateLessons.length >= 100) throw new Error("100 imported lessons maximum. Delete an older import first.");
-      if (state.studyMateLessons.some(function (existing) { return existing.title === lesson.title && existing.source.url === lesson.source.url && JSON.stringify(existing.sections) === JSON.stringify(lesson.sections); })) throw new Error("This exact lesson has already been imported.");
-      if (!window.confirm("Add “" + lesson.title + "” to Veterans & military health?\n\nSource: " + lesson.source.title + "\n" + (lesson.source.input_truncated ? "Partial source used.\n" : "") + "\nConfirm that this is educational material with no identifiable patient information. This remains an AI draft; check against current guidance before clinical use.")) return;
+      if (state.studyMateLessons.some(function (existing) { return existing.category === lesson.category && existing.parent_kind === lesson.parent_kind && existing.parent_id === lesson.parent_id && existing.title === lesson.title && existing.source.url === lesson.source.url && JSON.stringify(existing.sections) === JSON.stringify(lesson.sections); })) throw new Error("This exact lesson has already been imported.");
+      const parent = studyMateParent(lesson.parent_kind, lesson.parent_id);
+      if (!window.confirm("Add “" + lesson.title + "” to " + lesson.category + (parent ? " and link to “" + parent.title + "”" : "") + "?\n\nSource: " + lesson.source.title + "\n" + (lesson.source.input_truncated ? "Partial source used.\n" : "") + "\nConfirm that this is educational material with no identifiable patient information. This remains an AI draft; check against current guidance before clinical use.")) return;
       const entry = Object.assign(lesson, { id: "studymate-" + uid() });
       const next = Object.assign({}, state, { studyMateLessons: state.studyMateLessons.concat(entry) });
       // Do not change memory or report success unless the existing Education
@@ -255,7 +275,7 @@
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       state = next;
       setSaveStatus("Saved on this device");
-      libMode = "presentations"; presCategory = STUDYMATE_CATEGORY; presSearch = ""; presOpenId = entry.id;
+      libMode = "presentations"; presCategory = entry.category; presSearch = ""; presOpenId = entry.id;
       renderPresLibrary();
     } catch (e) {
       studyMateMessage(e instanceof SyntaxError ? "This file is not valid JSON." : (e.message || "Could not import lesson."));
@@ -268,13 +288,13 @@
       const next = Object.assign({}, state, { studyMateLessons: state.studyMateLessons.filter(function (l) { return l.id !== id; }) });
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); state = next;
       setSaveStatus("Saved on this device");
-      presOpenId = null; presCategory = STUDYMATE_CATEGORY; renderPresLibrary();
+      presOpenId = null; presCategory = entry.category; renderPresLibrary();
     } catch (e) { window.alert("Could not remove lesson: " + e.message); }
   }
 
   function presData() {
     const d = window.VIVID_PRESENTATIONS;
-    return d && Array.isArray(d.items) ? Object.assign({}, d, { categories: Array.from(new Set((d.categories || []).concat(STUDYMATE_CATEGORY))), items: d.items.concat((state ? state.studyMateLessons : []).map(studyMatePresentation)) }) : null;
+    return d && Array.isArray(d.items) ? Object.assign({}, d, { categories: Array.from(new Set(studyMateCategories().concat((state ? state.studyMateLessons : []).map(function(l) { return l.category; })))), items: d.items.concat((state ? state.studyMateLessons : []).map(studyMatePresentation)) }) : null;
   }
 
   // ---------- helpers ----------
@@ -945,8 +965,8 @@
         "</select></div>" +
         (isPres ? '<div id="eduStudyMateTools" style="margin:12px 0">' +
           '<button type="button" class="edu-btn primary" data-action="import-studymate">Import StudyMate lesson</button>' +
-          '<input type="file" id="eduStudyMateFile" accept=".json,application/json" hidden>' +
-          '<p class="edu-muted" style="margin:6px 0 0">Add a GP lesson JSON to Veterans &amp; military health. Existing education records stay intact. Imports are AI drafts saved in this browser.</p>' +
+          '<input type="file" id="eduStudyMateFile" data-studymate-destinations="1" accept=".json,application/json" hidden>' +
+          '<p class="edu-muted" style="margin:6px 0 0">Add a GP lesson JSON to its selected category or linked clinical topic. Existing education records stay intact. Imports are AI drafts saved in this browser.</p>' +
           '<p id="eduStudyMateStatus" class="edu-muted" role="status"></p></div>' : "") +
         '<div class="edu-pres-grid" id="eduPresList"></div>' +
       "</div>";
@@ -964,7 +984,7 @@
     const shortcut = root.querySelector("#eduVeteransShortcut");
     if (shortcut) shortcut.setAttribute("aria-pressed", String(isPres && cat === STUDYMATE_CATEGORY));
     const importTools = root.querySelector("#eduStudyMateTools");
-    if (importTools) importTools.hidden = cat !== "all" && cat !== STUDYMATE_CATEGORY;
+    if (importTools) importTools.hidden = false;
     const items = source.items.filter(function (it) {
       if (cat !== "all" && it.category !== cat) return false;
       if (!q) return true;
@@ -978,6 +998,19 @@
     }).join("") : '<div class="edu-empty">Nothing matches.</div>';
   }
 
+  function linkedStudyMateLessons(kind, id) {
+    const lessons = state.studyMateLessons.filter(function (l) { return l.parent_kind === kind && l.parent_id === id; });
+    if (!lessons.length) return "";
+    return '<section class="edu-pres-section"><h4>StudyMate lessons (' + lessons.length + ')</h4>' +
+      '<div class="edu-chips">' + lessons.map(function (l) {
+        return '<button type="button" class="edu-chip" data-action="goto-pres" data-id="' + esc(l.id) + '">' + esc(l.title) + ' · AI draft →</button>';
+      }).join("") + '</div></section>';
+  }
+  function linkedStudyMateParent(lesson) {
+    if (!lesson) return "";
+    const p = studyMateParent(lesson.parent_kind, lesson.parent_id);
+    return p ? '<div class="edu-chips"><span class="edu-muted">Linked topic:</span><button type="button" class="edu-chip" data-action="' + (lesson.parent_kind === "procedures" ? "goto-proc" : "goto-pres") + '" data-id="' + esc(p.id) + '">' + esc(p.title) + ' →</button></div>' : "";
+  }
   function procedureChips(ids) {
     const procs = procData();
     if (!procs || !ids || !ids.length) return "";
@@ -1115,6 +1148,7 @@
         '<div><span class="edu-pill">' + esc(it.category) + '</span><h3 class="edu-detail-title">' + esc(it.title) + "</h3>" +
         '<p class="edu-lead">' + esc(it.overview) + "</p></div>" +
         (it.studyMate ? '<div class="edu-pres-section danger"><h4>StudyMate AI draft — not independently verified</h4><p class="edu-para">Generated ' + esc(it.studyMate.generated_on) + '. ' + (it.studyMate.source.input_truncated ? "Only part of the supplied source was processed. " : "Check the original publication. ") + 'Verify clinical claims, DVA/RPBS rules, doses and local escalation pathways before using this material. Educational use only.</p></div>' : "") +
+        linkedStudyMateParent(it.studyMate) + linkedStudyMateLessons("presentations", it.id) +
         procedureChips(it.procedures) +
         lectureSection("presentations", it.id) +
         '<div class="edu-pres-sections">' +
@@ -1153,6 +1187,7 @@
         '<button class="edu-btn" type="button" data-action="print">Print</button></div></div>' +
         '<div><span class="edu-pill">' + esc(p.category) + '</span><h3 class="edu-detail-title">' + esc(p.title) + "</h3>" +
         '<p class="edu-lead">' + esc(p.summary) + "</p></div>" +
+        linkedStudyMateLessons("procedures", p.id) +
         relatedPresentations(p.id) +
         lectureSection("procedures", p.id) +
         '<div class="edu-pres-sections">' +
