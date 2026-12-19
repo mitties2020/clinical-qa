@@ -274,7 +274,7 @@
 
   function presData() {
     const d = window.VIVID_PRESENTATIONS;
-    return d && Array.isArray(d.items) ? Object.assign({}, d, { items: d.items.concat((state ? state.studyMateLessons : []).map(studyMatePresentation)) }) : null;
+    return d && Array.isArray(d.items) ? Object.assign({}, d, { categories: Array.from(new Set((d.categories || []).concat(STUDYMATE_CATEGORY))), items: d.items.concat((state ? state.studyMateLessons : []).map(studyMatePresentation)) }) : null;
   }
 
   // ---------- helpers ----------
@@ -931,8 +931,11 @@
           '<button type="button" role="tab" aria-selected="' + isPres + '" class="' + (isPres ? "active" : "") + '" data-action="lib-mode" data-mode="presentations">Presentations (' + data.items.length + ")</button>" +
           '<button type="button" role="tab" aria-selected="' + !isPres + '" class="' + (!isPres ? "active" : "") + '" data-action="lib-mode" data-mode="procedures">Procedures (' + (procs ? procs.items.length : 0) + ")</button>" +
         "</div>" +
+        '<div style="margin:12px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">' +
+          '<button type="button" class="edu-btn primary" id="eduVeteransShortcut" aria-pressed="' + (isPres && currentCat === STUDYMATE_CATEGORY) + '" data-action="open-veterans">Veterans &amp; military health (' + data.items.filter(function (it) { return it.category === STUDYMATE_CATEGORY; }).length + ')</button>' +
+          '<span class="edu-muted">Veteran GP presentations and imported StudyMate lessons</span></div>' +
         (isPres
-          ? '<details class="edu-kalbarri"><summary>' + esc(data.kalbarri.title) + "</summary>" + bulletList(data.kalbarri.points) +
+          ? '<details class="edu-kalbarri"><summary>'  + esc(data.kalbarri.title) + "</summary>" + bulletList(data.kalbarri.points) +
             '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(data.kalbarri.sources) + "</ul></div></details>"
           : (procs ? '<details class="edu-kalbarri"><summary>Before any procedure: consent, safety and local anaesthetic doses</summary>' + bulletList(procs.general) +
             '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(procs.generalSources) + "</ul></div></details>" : "")) +
@@ -958,6 +961,8 @@
     const source = isPres ? presData() : procData();
     if (!source) { list.innerHTML = '<div class="edu-empty">Not available.</div>'; return; }
     const cat = isPres ? presCategory : procCategory;
+    const shortcut = root.querySelector("#eduVeteransShortcut");
+    if (shortcut) shortcut.setAttribute("aria-pressed", String(isPres && cat === STUDYMATE_CATEGORY));
     const importTools = root.querySelector("#eduStudyMateTools");
     if (importTools) importTools.hidden = cat !== "all" && cat !== STUDYMATE_CATEGORY;
     const items = source.items.filter(function (it) {
@@ -1534,6 +1539,10 @@
       frame.referrerPolicy = "strict-origin-when-cross-origin";
       frame.loading = "lazy";
       btn.replaceWith(frame);
+    },
+    "open-veterans": function () {
+      libMode = "presentations"; presCategory = STUDYMATE_CATEGORY; presSearch = "";
+      presOpenId = null; procOpenId = null; renderPresLibrary();
     },
     "import-studymate": function () {
       const input = root.querySelector("#eduStudyMateFile");
