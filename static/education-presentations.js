@@ -7,7 +7,7 @@
  *         redFlags, pearls, kalbarri, procedures (ids in education-procedures.js), sources.
  */
 window.VIVID_PRESENTATIONS = {
-  reviewed: "2026-11-29",
+  reviewed: "2026-12-20",
 
   kalbarri: {
     title: "Kalbarri quick reference",
@@ -30,11 +30,80 @@ window.VIVID_PRESENTATIONS = {
   },
 
   categories: [
-    "General practice", "Cardiorespiratory", "Acute & emergency", "Paediatrics", "Environmental, bites & injury",
+    "General practice", "Veterans & military health", "Cardiorespiratory", "Acute & emergency", "Paediatrics", "Environmental, bites & injury",
     "Women's health", "Mental health", "Infection", "Skin", "Eye & ENT", "Musculoskeletal", "Chronic disease"
   ],
 
   items: [
+    // ===================== Veterans & military health =====================
+    {
+      id: "veterans-general-practice",
+      title: "Caring for veterans in general practice",
+      category: "Veterans & military health",
+      tags: ["veteran", "ADF", "DVA", "Open Arms", "Veteran Card", "Gold Card", "White Card", "PAMT", "moral injury", "transition", "Veterans Health Check", "RPBS"],
+      overview: "Veteran-centred general practice starts by identifying service history, listening respectfully and understanding transition, family context and DVA access. Military service is clinically important context, not a diagnosis.",
+      keyFacts: [
+        "Ask directly and routinely when relevant: “Have you ever served in the Australian Defence Force?” A useful follow-up is “Tell me about your service.”",
+        "Transition from Defence can involve an abrupt loss of structure, identity, community and established healthcare supports. Distress, trauma or moral injury may become more apparent after discharge, including years later.",
+        "A one-off Veterans’ Health Check is available to former ADF members, including eligible reservists, with at least one day of continuous full-time service. An annual Veterans’ Health Check is available to eligible people who transitioned after 30 June 2019, generally for the first 5 years after transition.",
+        "Veteran Card – All Conditions funds clinically necessary treatment for all medical conditions in Australia. Veteran Card – Specific Conditions funds treatment for accepted conditions and can also include specified non-liability healthcare depending on eligibility.",
+        "When billing treatment to a Veteran Card, DVA provider arrangements do not allow a gap fee. Confirm the card type and, for Specific Conditions, the accepted conditions before treatment.",
+        "Open Arms provides free, confidential, military-aware mental health and wellbeing support. It is available 24/7 on 1800 011 046; eligible veterans and family members can self-refer, or a GP can refer with consent.",
+        "Provisional Access to Medical Treatment (PAMT) can fund treatment for specified claimed conditions before DVA has determined liability. Current PAMT registration is available for eligible claims lodged by 30 June 2027, with treatment access to 31 December 2027 or claim determination, whichever occurs first."
+      ],
+      approach: [
+        "Service history: Navy, Army or Air Force; role and trade; length and period of service; postings and deployments where relevant; occupational exposures; injuries or illnesses during service.",
+        "Transition: when and how the patient left Defence, how the transition went, current employment, housing, relationships, social connection, sense of purpose and connection with former colleagues or the veteran community.",
+        "Health context: chronic pain, sleep, hearing, musculoskeletal problems, alcohol or other substances, mood, anxiety, trauma symptoms, anger or irritability, relationship strain and suicide risk.",
+        "DVA context: ask whether the patient has a Veteran Card, what type, what accepted conditions are listed, whether claims are in progress, and which DVA or ex-service supports are already involved.",
+        "Do not interrogate a patient about traumatic events or assume every veteran has PTSD. Ask only for the detail needed to understand the presentation and provide care.",
+        "Some patients may be cautious about discussing service details. Reassure them that you usually do not need operationally sensitive information to treat the health problem in front of you."
+      ],
+      exam: [
+        "Examination remains complaint-driven. Veteran status changes the clinical context and differential, not the fundamentals of examination.",
+        "For mental health presentations, include mental state examination, function, substance use and a direct assessment of suicide and self-harm risk."
+      ],
+      investigations: [
+        "Investigate according to the presenting problem rather than attributing symptoms to military service.",
+        "Use a Veterans’ Health Check when eligible to structure a broader review of physical and psychological health and identify issues requiring follow-up."
+      ],
+      management: [
+        "Prioritise continuity and trust. Important service-related, psychological or transition issues may emerge over several consultations rather than at the first visit.",
+        "Offer the one-off or annual Veterans’ Health Check when eligible and use the visit to address preventive care, physical health, mental health and social supports.",
+        "Check Veteran Card coverage before arranging DVA-funded care. For Specific Conditions holders, confirm that the treatment is for an accepted or otherwise eligible condition.",
+        "Use Open Arms for counselling, peer support, relationship support and group programs; patients can contact the service themselves or be referred with consent.",
+        "Where a compensation claim is pending, check whether PAMT or another DVA treatment pathway allows care to start before the liability decision.",
+        "Use mainstream services as well as veteran-specific services. DVA status should broaden access options, not delay clinically necessary care."
+      ],
+      redFlags: [
+        "Suicidal intent or plan, severe self-neglect, psychosis, mania, severe intoxication or withdrawal, escalating violence or inability to maintain immediate safety: arrange same-day emergency or mental health assessment.",
+        "Do not explain new physical symptoms solely through trauma, chronic pain or service history; investigate acute and serious pathology in the usual way.",
+        "If DVA eligibility or coverage is uncertain, clarify it rather than promising that DVA will fund a service."
+      ],
+      pearls: [
+        "The most useful first intervention is often simply recognising that the patient served and showing genuine interest in what that experience meant to them.",
+        "Military culture may value self-reliance, stoicism and functioning despite discomfort. These can be strengths but may also contribute to delayed help-seeking.",
+        "Partners and family members can be central to recognising deterioration and supporting recovery; involve them when appropriate and with the veteran’s consent.",
+        "Moral injury is related to, but not synonymous with, PTSD. It describes distress associated with experiences that conflict deeply with a person’s moral or ethical beliefs.",
+        "You do not need to be a military-medicine expert to provide good veteran care: identify, ask, listen, assess and connect."
+      ],
+      kalbarri: [
+        "In a remote setting, identify veteran status early because DVA coverage may materially change access to mental health, allied health, travel and medication support.",
+        "Open Arms can provide national telephone and telehealth support, which is particularly useful when local counselling options are limited.",
+        "For complex physical or mental health needs, combine local GP continuity with WACHS/telehealth services and veteran-specific referral pathways rather than waiting for a single local service to provide everything.",
+        "For prescriptions funded through DVA, confirm the patient’s Veteran Card and use the Repatriation Pharmaceutical Benefits Scheme (RPBS) where applicable."
+      ],
+      procedures: [],
+      sources: [
+        { title: "ACRRM RG Life Hacks – Caring for Veterans in General Practice (34 min)", url: "https://acrrmlifehacks.podbean.com/e/caring-for-veterans-in-general-practice/" },
+        { title: "DVA – Veterans’ Health Check", url: "https://www.dva.gov.au/what-we-help-with/health-support/veterans-health-check" },
+        { title: "DVA – Veteran Card", url: "https://www.dva.gov.au/access-benefits/veteran-card" },
+        { title: "DVA – Veteran Cards, prior approval and referrals (providers)", url: "https://www.dva.gov.au/providers/veteran-cards-prior-approval-and-referrals" },
+        { title: "Open Arms – Veterans & Families Counselling", url: "https://www.openarms.gov.au/" },
+        { title: "DVA – Provisional Access to Medical Treatment (PAMT)", url: "https://www.dva.gov.au/access-benefits/claims-and-compensation-for-illness-or-injury/get-treatment-while-you-wait-on-a-claim-pamt" }
+      ]
+    },
+
     // ===================== General practice (clinic) =====================
     {
       id: "gp-chronic-care",
