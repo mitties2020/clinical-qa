@@ -132,9 +132,149 @@
   let certBusy = false;
   const CERT_API = "/api/education/certificates";
 
+  // StudyMate lessons are separate from the bundled reference library and
+  // imported into browser-local Education state, never as a replacement backup.
+  const STUDYMATE_CATEGORY = "Veterans & military health";
+  const STUDYMATE_SCHEMA = "studymate-veteran-gp-1";
+  const STUDYMATE_FIELDS = [
+    ["takeaways","Key takeaways"],
+    ["clinical_context","Clinical context and mechanism"],
+    ["assessment","Consultation and assessment"],
+    ["red_flags","Red flags and escalation"],
+    ["investigations","Investigations"],
+    ["management","Management"],
+    ["veteran_care","Veteran-specific considerations"],
+    ["dva","DVA / RPBS / referrals"],
+    ["rural_care","Kalbarri / rural practice considerations"],
+    ["follow_up","Follow-up and safety netting"],
+    ["case","Illustrative consultation scenario"],
+    ["recall","Active recall: questions and answers"],
+    ["verification","Points to verify before clinical use"]
+  ];
+  function studyMateString(value, max, label) {
+    if (typeof value !== "string" || !value.trim() || value.length > max) throw new Error("Missing or invalid " + label + ".");
+    return value.trim();
+  }
+  function studyMateURL(value) {
+    if (!value || value === "Not supplied") return "";
+    const url = new URL(value);
+    if (!/^https?:$/.test(url.protocol) || url.username || url.password) throw new Error("Invalid source link.");
+    return url.origin + url.pathname;
+  }
+  // v1.1/1.2 Save note JSON produces topic/tags/body with fixed section headings.
+  // Accept that exact format, not arbitrary notes or whole Education backups.
+  function legacyStudyMate(data) {
+    if (!data || typeof data.topic !== "string" || typeof data.tags !== "string" ||
+        !/\bStudyMate\b/i.test(data.tags) || typeof data.body !== "string" || data.body.length > 100000) {
+      throw new Error("Choose a StudyMate lesson JSON, not an Education backup.");
+    }
+    const body = data.body.replace(/\r\n/g, "\n");
+    const firstHeading = "\n\n" + STUDYMATE_FIELDS[0][1] + "\n";
+    const first = body.indexOf(firstHeading);
+    if (first < 0) throw new Error("This lesson does not use the StudyMate GP lesson format.");
+    const header = body.slice(0, first);
+    function meta(label) {
+      const line = header.split("\n").find(function (l) { return l.indexOf(label + ": ") === 0; });
+      return line ? line.slice(label.length + 2).trim() : "";
+    }
+    if (!/^AI draft\b/.test(meta("Status"))) throw new Error("Only completed StudyMate GP lessons can be imported.");
+    const sections = {};
+    let position = first;
+    STUDYMATE_FIELDS.forEach(function (field, i) {
+      const marker = "\n\n" + field[1] + "\n";
+      if (body.indexOf(marker, position) !== position) throw new Error("Missing section: " + field[1]);
+      const start = position + marker.length;
+      const next = "\n\n" + (STUDYMATE_FIELDS[i+1] ? STUDYMATE_FIELDS[i+1][1] : "Clinical use note") + "\n";
+      const end = body.indexOf(next, start);
+      if (end < 0) throw new Error("Incomplete lesson: " + field[1]);
+      sections[field[0]] = body.slice(start, end);
+      position = end;
+    });
+    return { schema_version: STUDYMATE_SCHEMA, title: data.topic, status: "AI draft",
+      generated_on: meta("Generated"), source: { title: meta("Source"), url: meta("Source URL"), input_truncated: /^Partial source/.test(meta("Input coverage")) }, sections: sections };
+  }
+  function validateStudyMate(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid lesson file.");
+    if (data.schema_version !== STUDYMATE_SCHEMA) data = legacyStudyMate(data);
+    if (data.status !== "AI draft") throw new Error("Only completed StudyMate GP lesson drafts can be imported.");
+    const source = data.source;
+    if (!source || typeof source !== "object" || typeof source.input_truncated !== "boolean") throw new Error("Missing source information.");
+    const generated = studyMateString(data.generated_on, 10, "lesson date");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(generated)) throw new Error("Invalid lesson date.");
+    const sections = {};
+    let count = 0;
+    if (!data.sections || typeof data.sections !== "object") throw new Error("Missing lesson sections.");
+    STUDYMATE_FIELDS.forEach(function (field) {
+      sections[field[0]] = studyMateString(data.sections[field[0]], 12000, field[1]);
+      count += sections[field[0]].length;
+    });
+    if (count > 65000) throw new Error("Lesson content is too long.");
+    return { schema_version: STUDYMATE_SCHEMA, title: studyMateString(data.title, 300, "title"), status: "AI draft",
+      generated_on: generated, source: { title: studyMateString(source.title, 500, "source title"), url: studyMateURL(source.url), input_truncated: source.input_truncated }, sections: sections };
+  }
+  function storedStudyMate(data) {
+    if (!Array.isArray(data)) return [];
+    const seen = new Set();
+    return data.slice(0, 100).flatMap(function (entry) {
+      try {
+        if (!entry || typeof entry.id !== "string" || !/^studymate-[a-z0-9]+$/i.test(entry.id) || seen.has(entry.id)) return [];
+        const lesson = validateStudyMate(entry);
+        seen.add(entry.id);
+        return [Object.assign(lesson, { id: entry.id })];
+      } catch (e) { return []; }
+    });
+  }
+  function studyMatePresentation(lesson) {
+    const s = lesson.sections;
+    return { id: lesson.id, title: lesson.title, category: STUDYMATE_CATEGORY,
+      tags: ["StudyMate", "veteran", "DVA", "rural GP", "Kalbarri"], overview: "AI-generated educational draft — source and clinical guidance require verification.",
+      keyFacts: s.takeaways, patho: s.clinical_context, approach: s.assessment, redFlags: s.red_flags,
+      investigations: s.investigations, management: s.management, veteranCare: s.veteran_care, dva: s.dva,
+      kalbarri: s.rural_care, followUp: s.follow_up, scenario: s.case, recall: s.recall, verify: s.verification,
+      sources: [{ title: lesson.source.title, url: lesson.source.url }], procedures: [], studyMate: lesson };
+  }
+  function studyMateMessage(text) {
+    const el = root && root.querySelector("#eduStudyMateStatus");
+    if (el) el.textContent = text;
+    else window.alert(text);
+  }
+  async function importStudyMateFile(input) {
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (!file) return;
+    if (file.size > 256 * 1024) { studyMateMessage("Choose a StudyMate lesson JSON smaller than 256 KB."); return; }
+    try {
+      const lesson = validateStudyMate(JSON.parse(await file.text()));
+      if (state.studyMateLessons.length >= 100) throw new Error("100 imported lessons maximum. Delete an older import first.");
+      if (state.studyMateLessons.some(function (existing) { return existing.title === lesson.title && existing.source.url === lesson.source.url && JSON.stringify(existing.sections) === JSON.stringify(lesson.sections); })) throw new Error("This exact lesson has already been imported.");
+      if (!window.confirm("Add “" + lesson.title + "” to Veterans & military health?\n\nSource: " + lesson.source.title + "\n" + (lesson.source.input_truncated ? "Partial source used.\n" : "") + "\nConfirm that this is educational material with no identifiable patient information. This remains an AI draft; check against current guidance before clinical use.")) return;
+      const entry = Object.assign(lesson, { id: "studymate-" + uid() });
+      const next = Object.assign({}, state, { studyMateLessons: state.studyMateLessons.concat(entry) });
+      // Do not change memory or report success unless the existing Education
+      // state plus this new entry has been written successfully.
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      state = next;
+      setSaveStatus("Saved on this device");
+      libMode = "presentations"; presCategory = STUDYMATE_CATEGORY; presSearch = ""; presOpenId = entry.id;
+      renderPresLibrary();
+    } catch (e) {
+      studyMateMessage(e instanceof SyntaxError ? "This file is not valid JSON." : (e.message || "Could not import lesson."));
+    }
+  }
+  function deleteStudyMate(id) {
+    const entry = state.studyMateLessons.find(function (l) { return l.id === id; });
+    if (!entry || !window.confirm("Remove imported lesson “" + entry.title + "”? Other Education records will not change.")) return;
+    try {
+      const next = Object.assign({}, state, { studyMateLessons: state.studyMateLessons.filter(function (l) { return l.id !== id; }) });
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); state = next;
+      setSaveStatus("Saved on this device");
+      presOpenId = null; presCategory = STUDYMATE_CATEGORY; renderPresLibrary();
+    } catch (e) { window.alert("Could not remove lesson: " + e.message); }
+  }
+
   function presData() {
     const d = window.VIVID_PRESENTATIONS;
-    return d && Array.isArray(d.items) ? d : null;
+    return d && Array.isArray(d.items) ? Object.assign({}, d, { items: d.items.concat((state ? state.studyMateLessons : []).map(studyMatePresentation)) }) : null;
   }
 
   // ---------- helpers ----------
@@ -196,6 +336,7 @@
       courses: DEFAULT_COURSES.map(function (c) { return { id: uid(), name: c.name, note: c.note, status: "Not started", date: "", cost: "", funding: "" }; }),
       milestones: DEFAULT_MILESTONES.map(function (m) { return { id: uid(), date: m.date, label: m.label }; }),
       notes: [],
+      studyMateLessons: [],
       links: [],
       certificates: []
     };
@@ -210,6 +351,7 @@
       courses: Array.isArray(data.courses) ? data.courses : base.courses,
       milestones: Array.isArray(data.milestones) ? data.milestones : base.milestones,
       notes: Array.isArray(data.notes) ? data.notes : [],
+      studyMateLessons: storedStudyMate(data.studyMateLessons),
       links: Array.isArray(data.links) ? data.links : [],
       certificates: Array.isArray(data.certificates) ? data.certificates : []
     };
@@ -763,7 +905,7 @@
 
   function section(title, items, cls, ordered) {
     if (!items || (Array.isArray(items) && !items.length)) return "";
-    const body = Array.isArray(items) ? bulletList(items, ordered) : '<p class="edu-para">' + esc(items) + "</p>";
+    const body = Array.isArray(items) ? bulletList(items, ordered) : '<p class="edu-para" style="white-space:pre-wrap">' + esc(items) + "</p>";
     return '<section class="edu-pres-section' + (cls ? " " + cls : "") + '"><h4>' + esc(title) + "</h4>" + body + "</section>";
   }
 
@@ -798,6 +940,11 @@
         '<select id="eduPresCategory" aria-label="Filter by category"><option value="all">All categories</option>' +
           cats.map(function (c) { return '<option value="' + esc(c) + '"' + (currentCat === c ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") +
         "</select></div>" +
+        (isPres ? '<div id="eduStudyMateTools" style="margin:12px 0">' +
+          '<button type="button" class="edu-btn primary" data-action="import-studymate">Import StudyMate lesson</button>' +
+          '<input type="file" id="eduStudyMateFile" accept=".json,application/json" hidden>' +
+          '<p class="edu-muted" style="margin:6px 0 0">Add a GP lesson JSON to Veterans &amp; military health. Existing education records stay intact. Imports are AI drafts saved in this browser.</p>' +
+          '<p id="eduStudyMateStatus" class="edu-muted" role="status"></p></div>' : "") +
         '<div class="edu-pres-grid" id="eduPresList"></div>' +
       "</div>";
     renderPresList();
@@ -811,6 +958,8 @@
     const source = isPres ? presData() : procData();
     if (!source) { list.innerHTML = '<div class="edu-empty">Not available.</div>'; return; }
     const cat = isPres ? presCategory : procCategory;
+    const importTools = root.querySelector("#eduStudyMateTools");
+    if (importTools) importTools.hidden = cat !== "all" && cat !== STUDYMATE_CATEGORY;
     const items = source.items.filter(function (it) {
       if (cat !== "all" && it.category !== cat) return false;
       if (!q) return true;
@@ -818,7 +967,7 @@
     }).slice().sort(function (a, b) { return a.title.localeCompare(b.title); });
     list.innerHTML = items.length ? items.map(function (it) {
       return '<button type="button" class="edu-pres-item" data-action="' + (isPres ? "open-pres" : "open-proc") + '" data-id="' + esc(it.id) + '">' +
-        '<span class="edu-row-title">' + esc(it.title) + '</span><span class="edu-muted">' + esc(it.category) +
+        '<span class="edu-row-title">' + esc(it.title) + '</span><span class="edu-muted">' + esc(it.category) + (it.studyMate ? " · StudyMate AI draft" : "") +
         (lectureCount(isPres ? "presentations" : "procedures", it.id) ? ' · <span class="edu-has-video">▶ ' + lectureCount(isPres ? "presentations" : "procedures", it.id) + " video" + (lectureCount(isPres ? "presentations" : "procedures", it.id) > 1 ? "s" : "") + "</span>" : "") +
         "</span></button>";
     }).join("") : '<div class="edu-empty">Nothing matches.</div>';
@@ -956,9 +1105,11 @@
       '<div class="edu-card edu-pres-detail">' +
         '<div class="edu-item-top"><button class="edu-btn" type="button" data-action="close-pres">← All presentations</button>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="edu-btn" type="button" data-action="pres-to-note" data-id="' + esc(it.id) + '">Save to study notes</button>' +
+        (it.studyMate ? '<button class="edu-btn danger" type="button" data-action="delete-studymate" data-id="' + esc(it.id) + '">Remove imported lesson</button>' : "") +
         '<button class="edu-btn" type="button" data-action="print">Print</button></div></div>' +
         '<div><span class="edu-pill">' + esc(it.category) + '</span><h3 class="edu-detail-title">' + esc(it.title) + "</h3>" +
         '<p class="edu-lead">' + esc(it.overview) + "</p></div>" +
+        (it.studyMate ? '<div class="edu-pres-section danger"><h4>StudyMate AI draft — not independently verified</h4><p class="edu-para">Generated ' + esc(it.studyMate.generated_on) + '. ' + (it.studyMate.source.input_truncated ? "Only part of the supplied source was processed. " : "Check the original publication. ") + 'Verify clinical claims, DVA/RPBS rules, doses and local escalation pathways before using this material. Educational use only.</p></div>' : "") +
         procedureChips(it.procedures) +
         lectureSection("presentations", it.id) +
         '<div class="edu-pres-sections">' +
@@ -970,7 +1121,13 @@
           section("Management", it.management) +
           section("Red flags – don't miss", it.redFlags, "danger") +
           section("Clinical pearls", it.pearls, "pearls") +
+          section("Veteran-specific considerations", it.veteranCare) +
+          section("DVA / RPBS / referrals", it.dva) +
           section("Kalbarri / rural context", it.kalbarri, "local") +
+          section("Follow-up and safety netting", it.followUp) +
+          section("Illustrative consultation scenario", it.scenario) +
+          section("Active recall: questions and answers", it.recall) +
+          section("Points to verify before clinical use", it.verify, "danger") +
         "</div>" +
         section("Referral & retrieval – Kalbarri, including after hours", it.referral, "local referral") +
         '<div class="edu-links"><h4>Sources</h4><ul class="edu-sources">' + sourceLinks(it.sources) + "</ul></div>" +
@@ -1026,7 +1183,13 @@
       listText("Management", it.management),
       listText("Red flags", it.redFlags),
       listText("Clinical pearls", it.pearls),
+      listText("Veteran-specific considerations", it.veteranCare),
+      listText("DVA / RPBS / referrals", it.dva),
       listText("Kalbarri / rural context", it.kalbarri),
+      listText("Follow-up and safety netting", it.followUp),
+      listText("Illustrative consultation scenario", it.scenario),
+      listText("Active recall", it.recall),
+      listText("Points to verify before clinical use", it.verify),
       listText("Referral & retrieval – Kalbarri", it.referral),
       listText("Sources", (it.sources || []).map(function (s) { return s.title + (s.url ? " – " + s.url : ""); }))
     ].filter(Boolean).join("\n\n");
@@ -1372,6 +1535,11 @@
       frame.loading = "lazy";
       btn.replaceWith(frame);
     },
+    "import-studymate": function () {
+      const input = root.querySelector("#eduStudyMateFile");
+      if (input) input.click();
+    },
+    "delete-studymate": function (btn) { deleteStudyMate(btn.getAttribute("data-id")); },
     "open-pres": function (btn) { presOpenId = btn.getAttribute("data-id"); renderPresLibrary(); },
     "close-pres": function () {
       presOpenId = null; renderPresLibrary();
@@ -1465,6 +1633,7 @@
     const el = event.target;
     if (el.id === "eduLogFilter") { logFilter = el.value; renderLogbook(); return; }
     if (el.id === "eduPresCategory") { if (libMode === "procedures") procCategory = el.value; else presCategory = el.value; renderPresList(); return; }
+    if (el.id === "eduStudyMateFile") { importStudyMateFile(el); return; }
     if (el.id === "eduImportFile") { importFile(el); return; }
     if (el.id === "eduCertFiles") { addPendingFiles(el.files); el.value = ""; return; }
     const field = el.getAttribute("data-field");
