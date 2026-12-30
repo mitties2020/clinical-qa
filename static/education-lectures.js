@@ -66,6 +66,8 @@ window.VIVID_LECTURES = {
       { id: "d8wTRngrzm0", title: "Billing strategies for the new MBS changes (2025)", channel: "HealthCert (Dr Simone Gonzo)", note: "How to use the new chronic condition and women's health item numbers in real consults." }
     ],
     "cvd-risk": [
+      {"id":"thCQgraITwY","title":"Webinar | Lipid lowering landscape: New and emerging treatment approaches | Heart Foundation","channel":"Heart Foundation"},
+      {"id":"1QW83BTdvfM","title":"Webinar I CVD risk redefined: Unveiling Australia’s new CVD risk guideline and calculator","channel":"Heart Foundation"},
       { id: "u3TSACaEXZc", title: "Mastering CVD risk assessment: essentials for general practice", channel: "North Western Melbourne PHN", note: "GP-focused walk-through of the 2023 guideline and how to run it with your practice team." },
       { id: "yocmmvCp-rc", title: "Prediction in practice: applying the new Aus CVD Risk Calculator", channel: "Heart Foundation", note: "Guideline authors on using the calculator and reclassifying factors." },
       { id: "xF4V0RoYGuk", title: "Australian CVD guidelines update", channel: "GP Academy", note: "Short exam-focused summary of the 2023 changes." }
@@ -306,6 +308,11 @@ window.VIVID_LECTURES = {
       { group: "Biopsy", id: "vu5CZWd5dsw", title: "Elliptical excision of a skin lesion", channel: "TeachMeSurgery", note: "Marking margins, the 3:1 ellipse, excision and closure." }
     ],
     "cellulitis": [
+      {"id":"wXHWaaz_qvE","title":"Episode 69 – Cellulitis and Other Skin and Soft Tissue Infections","channel":"EBMedicine"},
+      {"id":"ZkntcZt0aho","title":"Cellulitis & Soft Tissue Infections","channel":"VisualDx"},
+      {"id":"w2MvqnpBvt0","title":"Cellulitis and Its Mimickers: an Approach to Diagnosis and Management Webinar - Dermatology","channel":"College of Physicians Malaysia"},
+      {"id":"UWym29m4fvQ","title":"Scan First, Cut Less: Soft-Tissue POCUS for Everyday Lumps","channel":"Southern Medical Association"},
+      {"id":"WRvkB6Guxmk","title":"Cellulitis vs Abscess: Would You Cut This?","channel":"MedStar Emergency Physicians"},
       { id: "7tt-KZTUH4A", title: "Incision and Drainage of Cutaneous Abscesses", channel: "Core EM", note: "When cellulitis has a drainable collection." }
     ],
     "eye": [
@@ -321,6 +328,7 @@ window.VIVID_LECTURES = {
       { id: "ekGsM9CZSpY", title: "How To Place An Epistaxis TXA Pack", channel: "EM:RAP", note: "Tranexamic acid in an anterior pack when compression and vasoconstrictors fail." }
     ],
     "ingrown-nail": [
+      {"id":"lPZ523X_Dlc","title":"Expert Podiatrist Provides Ingrown Toenail Removal for Kids | Ankle & Foot Centers of America","channel":"Ankle & Foot Centers of America"},
       { id: "8F_3DxGdIxA", title: "Ingrown Nail Permanent Surgical Edge Resection", channel: "SFG Podiatry (Brisbane)", note: "Australian nail-edge resection with phenol to the matrix." }
     ]
   },
@@ -348,7 +356,7 @@ window.VIVID_LECTURES = {
       { id: "i51y6t1YRNQ", title: "Digital Nerve Block", channel: "Core EM", note: "Brief, practical regional anaesthesia for the finger." }
     ],
     "laceration": [
-      {"id":"jhfNK767EVs","title":"Simple Laceration Repair with Skin Glue","channel":"EM:RAP Medical Education ..."},
+      {"id":"jhfNK767EVs","title":"Simple Laceration Repair with Skin Glue","channel":"EM:RAP Medical Education"},
       { id: "z8oWv-nVO6g", title: "Simple interrupted suture", channel: "Geeky Medics", note: "Technique and instrument tie." }
     ],
     "punch-biopsy": [
@@ -368,6 +376,9 @@ window.VIVID_LECTURES = {
       { id: "Xd1DbcYuvv4", title: "An Approach to Skin Cancer: Work-up and Management", channel: "UBC Plastic Surgery", note: "Choosing margins for BCC, SCC and melanoma before you cut." }
     ],
     "cryotherapy": [
+      {"id":"K7DkK8myhj4","title":"Watch & Learn: Cryosurgery","channel":"The Journal of Family Practice"},
+      {"id":"_bFxJofpCVs","title":"Cryotherapy and Cryosurgery in Dermatology","channel":"Skin Hospital"},
+      {"id":"P0AwPVhdYrM","title":"Wart Cryotherapy with Liquid Nitrogen | Auburn Medical Group","channel":"Auburn Medical Group"},
       { id: "7E4j6tWb4sc", title: "Liquid nitrogen cryotherapy for actinic keratosis", channel: "Auburn Medical Group", note: "Spray technique, freeze time and halo for an AK." }
     ],
     "abscess": [
@@ -384,6 +395,7 @@ window.VIVID_LECTURES = {
       { id: "3X2g3Nm5g3U", title: "How to remove a corneal foreign body", channel: "Arclight Project / WHO Primary Eye Care", note: "Includes when to ask for specialist help." }
     ],
     "ingrown-toenail": [
+      {"id":"PBc3HVmaZO8","title":"Clean and Simple INGROWN TOENAIL PROCEDURE (Partial Nail Avulsion with Phenolisation)","channel":"The London Podiatrist"},
       { id: "8F_3DxGdIxA", title: "Ingrown Nail Permanent Surgical Edge Resection", channel: "SFG Podiatry (Brisbane)", note: "Edge resection with phenol matrixectomy." }
     ],
     "epley": [
