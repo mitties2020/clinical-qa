@@ -1,6 +1,7 @@
 /*
  * Vivid Medi – Education: lecture videos embedded in presentations and procedures.
- * Every video id was checked live against YouTube oEmbed (exists + embedding allowed) on 2026-11-30.
+ * Each original video id was checked live against YouTube oEmbed (exists + embedding allowed) on 2026-11-30.
+ * Kalbarri additions (2026-12-31) checked against listings only. Playback unverified.
  * Fields: id (YouTube video id), title, channel, note (why it's worth watching).
  * Optional group: shows the videos under sub-headings.
  * Self-hosted entries use src/poster (files in media/education/, served only to signed-in users) and duration.
@@ -8,6 +9,43 @@
 window.VIVID_LECTURES = {
   checked: "2026-12-01",
   presentations: {
+    "t2dm": [
+      {"id":"H7KHVoTQUww","title":"Type 2 diabetes prevention and remission","channel":"RACGP","note":"Prepare a conversation about realistic goals and ongoing monitoring."},
+      {"id":"4lGdjwuS3vg","title":"Type 2 diabetes management and support","channel":"RACGP","note":"Plan a diabetes review after a gap in care and identify follow-up support."}
+    ],
+    "hypertension": [
+      {"id":"lIcZWzth0xQ","title":"Pressure rising – controversies and updates in hypertension","channel":"Heart Foundation","note":"Review difficult blood pressure decisions at chronic care appointments."}
+    ],
+    "back-pain": [
+      {"id":"Cv9vteCdVMo","title":"Back pain webinar","channel":"Musculoskeletal Health Australia","note":"Listen for ways to explain back pain and address questions about returning to activity."}
+    ],
+    "ear": [
+      {"id":"3SAxGejGVv4","title":"Primary care for otitis media in Aboriginal children","channel":"Rural Health West","note":"Identify barriers to follow-up and plan how hearing reviews will be tracked."}
+    ],
+    "uti": [
+      {"id":"P-TGHXjYRN0","title":"Asymptomatic bacteriuria versus UTI in long-term care","channel":"Surrey-North Delta Division of Family Practice","note":"Review how symptoms affect interpretation of urine results in older adults. Use local antibiotic guidance."}
+    ],
+    "sore-throat": [
+      {"id":"bLHdwTtBb0w","title":"Primary prevention of acute rheumatic fever and RHD","channel":"RHDGuidelines","note":"Review risk assessment and follow-up for a sore throat in a high-risk patient."}
+    ],
+    "head-injury": [
+      {"id":"O5hQSCq6IM8","title":"Traumatic intracranial haemorrhage","channel":"Core EM","note":"Practise a retrieval call for deteriorating head trauma where CT is off site. Check WA pathways."}
+    ],
+    "heat": [
+      {"id":"ZFjH6Zmo59A","title":"Exertional heat stroke","channel":"UConn","note":"Brief introduction for a collapse on a gorge walk. Pair with the cooling demonstration in Procedures."}
+    ],
+    "marine": [
+      {"id":"19EPbtJyRds","title":"Recognising and treating marine envenomations","channel":"University of California Television","note":"Compare injury patterns. Use Australian guidance for local species and first aid."}
+    ],
+    "paeds-gastro": [
+      {"id":"a4h1n-wZ7H0","title":"Rehydration in the paediatric ED","channel":"Emergency Medicine: Medical Education","note":"Plan reassessment and safety-netting for a child who lives a long drive from care."}
+    ],
+    "child-breathing": [
+      {"id":"5NjnMwHLzdo","title":"Croup","channel":"OPENPediatrics","note":"Practise describing airway severity to a remote senior. Check local paediatric protocols for treatment."}
+    ],
+    "veterans-general-practice": [
+      {"id":"efHozjYVTdo","title":"Veteran experience and transition","channel":"The Cove – Australian Army","note":"Consider how transition out of Defence shapes a first GP appointment."}
+    ],
     // ---- General practice (Australian GP education; all checked via oEmbed 2026-12-01) ----
     "gp-chronic-care": [
       { id: "d8wTRngrzm0", title: "Billing strategies for the new MBS changes (2025)", channel: "HealthCert (Dr Simone Gonzo)", note: "How to use the new chronic condition and women's health item numbers in real consults." }
@@ -61,6 +99,7 @@ window.VIVID_LECTURES = {
       { id: "NSJeVk9Sgo4", title: "Low iron explained: iron deficiency anaemia", channel: "Doctor O'Donovan", note: "Short, clear overview of causes, symptoms and treatment; also a good patient-level explainer." }
     ],
     "rural-gp": [
+      {"id":"gfeD7d0EVpU","title":"Principles of critical care transfers","channel":"NWL CCN","note":"Rehearse transfer preparation and handover. Use WACHS and RFDS WA arrangements for local logistics."},
       { id: "rpCltFfbYFE", title: "A day in the life of a rural GP (Mallacoota, RVTS)", channel: "Dr Mubashar Sherazi", note: "A remote GP training through RVTS shows what a rural day looks like." },
       { id: "Dd3dLGMrmQU", title: "ACRRM member story – Dr Rebecca Devitt (Mudgee)", channel: "ACRRM", note: "A rural generalist on building a broad rural practice." },
       { id: "kUTZMf0T_U4", title: "Rural generalist training in South Australia", channel: "ACRRM", note: "Registrars and supervisors in small SA towns on ACRRM training." },
@@ -71,6 +110,7 @@ window.VIVID_LECTURES = {
         note: "About 18 min at 2× or 12 min at 3×. Two cases, plus the primary survey, assessment, IV fluids, depth, dressings (Acticoat) and burns at risk. Note: the slides use 4 mL/kg Parkland and a >15% adult threshold; current ANZBA/EMSB teaching is 3 mL/kg and >20%." }
     ],
     "chest-pain": [
+      {"id":"Nkk3Zho8DVU","title":"Acute coronary syndrome – diagnosis","channel":"RACP","note":"Audio discussion for reviewing diagnostic reasoning before a rural ED shift."},
       { id: "-i67erljNYI", title: "An Approach to Chest Pain", channel: "Strong Medicine (Stanford)", note: "Structured diagnostic approach centred on not missing ACS and the other life-threatening causes." }
     ],
     "syncope": [
@@ -110,6 +150,7 @@ window.VIVID_LECTURES = {
       { id: "QuL4ENOvl58", title: "Recognising and treating anaphylaxis – why adrenaline, not antihistamines", channel: "Food Allergy Canada (Dr Wade Watson)", note: "Recognition and why adrenaline comes first. Pitched broadly, so it's also useful for patient education." }
     ],
     "sepsis": [
+      {"id":"gt_JnxR2TXk","title":"Launch of the Sepsis Clinical Care Standard","channel":"ACSQHC","note":"Compare the Australian standard with your local escalation and handover process."},
       { id: "3EVpyBORw5Y", title: "Sepsis and Septic Shock", channel: "Strong Medicine (Stanford)", note: "Recognition, the lactate and fluid logic, antibiotics and when to start vasopressors: the core of the first hour before ETS advice and retrieval." },
       { id: "vgvtqLTvxlU", title: "Sepsis | The High-Risk EM Course", channel: "The Center for Medical Education", note: "ED-focused talk on the sick septic patient and the traps in early recognition." },
       { id: "Rxr1x25kAbs", title: "Understanding Sepsis (explained clearly)", channel: "Rhesus Medicine", note: "Short pathophysiology and definitions refresher (SIRS, qSOFA, septic shock)." }
@@ -187,6 +228,15 @@ window.VIVID_LECTURES = {
     ]
   },
   procedures: {
+    "subacromial-injection": [
+      {"id":"6BWuzTFeVSk","title":"Ultrasound-guided subacromial injection","channel":"Sports Medicine Ultrasound","note":"Review probe position and needle visualisation before supervised practice. Equipment-specific demonstration."}
+    ],
+    "hot-water": [
+      {"id":"EOgjBuQTxbc","title":"Stonefish first aid and safety","channel":"Australia Wide First Aid","note":"Short first-aid overview for fish spine injuries. Check current Australian species-specific guidance."}
+    ],
+    "cold-water-immersion": [
+      {"id":"rCB0k8eUH10","title":"Cold water immersion for heat stroke","channel":"USC Athletic Training Programs","note":"Review the setup and team roles for a supervised cooling drill."}
+    ],
     "knee-injection": [
       { id: "ikXvLLlpoas", title: "Knee Aspiration / Injection – Lateral Approach", channel: "RheumTutor (Dr Raj Carmona, McMaster)", note: "Real procedure with lots of tips." }
     ],
