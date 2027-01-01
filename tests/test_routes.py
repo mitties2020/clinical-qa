@@ -928,6 +928,8 @@ class GpConsultNoteTests(unittest.TestCase):
         self.assertEqual(response.get_json()["clinical_notes"], "History\nCough for 3 days.\n\nPlan\n1. Chest X-ray")
         system, user = call.call_args.args[:2]
         self.assertIn("Never turn silence into a finding", system)
+        for text in ("no speaker labels", "infer it from what the GP says next", "(inferred, confirm)", "never record it as a no"):
+            self.assertIn(text, system)
         self.assertNotIn("write 'Not documented' instead", system + user)
         for text in ("Urgent / Needs to Know", "Investigations", "(not ordered)"):
             self.assertIn(text, user)
