@@ -11,6 +11,8 @@ from functools import wraps
 
 from flask import Blueprint, current_app, jsonify, redirect, render_template, request, send_file, session, url_for
 
+from login_guard import AttemptLimiter, client_ip, codes_match
+
 bp = Blueprint("cpd_portfolio", __name__)
 ID_RE = re.compile(r"^[a-f0-9]{32}$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
@@ -18,8 +20,7 @@ MAX_FILE_BYTES = int(os.getenv("CPD_MAX_FILE_MB") or "50") * 1024 * 1024
 CSRF_HEADER = "X-Cpd-Portfolio"
 INSECURE_SECRET = "dev-insecure-change-me"
 _lock = threading.Lock()
-_failed_attempts = {}
-_attempt_lock = threading.Lock()
+_limiter = AttemptLimiter()
 
 
 def _storage():
@@ -215,24 +216,16 @@ def visitor_unlock():
     configured_code = (os.getenv("CPD_PORTFOLIO_ACCESS_CODE") or "").strip()
     if not configured_code:
         return jsonify({"ok": False, "error": "Portfolio access is not configured yet."}), 503
-    ip = request.remote_addr or "unknown"
-    now = time.time()
-    with _attempt_lock:
-        attempts = [t for t in _failed_attempts.get(ip, []) if now - t < 900]
-        if len(attempts) >= 6:
-            _failed_attempts[ip] = attempts
-            return jsonify({"ok": False, "error": "Too many attempts. Please try again later."}), 429
+    ip = client_ip()
+    if _limiter.blocked(ip):
+        return jsonify({"ok": False, "error": "Too many attempts. Please try again later."}), 429
     code = str((request.get_json(silent=True) or {}).get("code") or "").strip()
-    import hmac
-    if not hmac.compare_digest(code, configured_code):
-        attempts.append(now)
-        with _attempt_lock:
-            _failed_attempts[ip] = attempts
+    if not codes_match(code, configured_code):
+        _limiter.record_failure(ip)
         return jsonify({"ok": False, "error": "That access code was not recognised."}), 401
-    with _attempt_lock:
-        _failed_attempts.pop(ip, None)
+    _limiter.reset(ip)
     session["cpd_portfolio_unlocked"] = True
-    session["cpd_portfolio_unlocked_at"] = now
+    session["cpd_portfolio_unlocked_at"] = time.time()
     return jsonify({"ok": True})
 
 
@@ -422,7 +415,8 @@ def save_portfolio():
 
 @bp.get("/api/cpd-portfolio/public/files/<file_id>")
 def public_file(file_id):
-    if not _is_viewer() or not ID_RE.fullmatch(file_id):
+    # The signed-in owner follows these links from the preview page.
+    if not (session.get("authenticated") is True or _is_viewer()) or not ID_RE.fullmatch(file_id):
         return jsonify({"ok": False, "error": "Not found."}), 404
     root, _ = _storage()
     if not root:

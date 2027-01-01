@@ -85,6 +85,7 @@
     const button=document.getElementById('saveActivity'); button.disabled=true; status('activityStatus','Saving…');
     try {
       const result=await api(id?'/api/cpd-portfolio/activities/'+id:'/api/cpd-portfolio/activities',{method:id?'PATCH':'POST',body:JSON.stringify(body)});
+      document.getElementById('activityId').value=result.activity.id; // if an upload fails, retrying updates this activity instead of adding a copy
       await uploadFiles(result.activity.id,files);
       fillForm(null); status('activityStatus','Saved.'); await load();
     } catch(e) { status('activityStatus',e.message); }
