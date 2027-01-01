@@ -243,6 +243,7 @@
     <footer>Vivid Medi supports clinical documentation. It does not replace clinician judgement, local policy, Therapeutic Guidelines, product information, or regulatory requirements. The treating clinician is responsible for final assessment, prescribing and follow-up.</footer>
   </main>
 </div>
+<script src="/static/js/note-safety.js?v=20270101"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => { initApp(); });
 const CONSULT_TYPES=["General consultation note","Weight loss initial consult","Weight loss follow-up","VAPAC weight loss application","Medicinal cannabis / CBD / THC consult","Chronic pain consult","Mental health review","WA mental health discharge summary","Men's health consult","Premature Ejaculation and Erectile Dysfunction","DVA allied health referral","GP letter","Patient instructions","Medical certificate / work capacity note","Pathology review","Medication follow-up","Emergency Department Note"];
@@ -326,14 +327,14 @@ function clearPatientForm(){
 function selectPatient(id){
   activePatientId=id;
   const patient=patientById(id);
-  if(patient?.contact) document.getElementById("patientPhone").value=patient.contact;
+  document.getElementById("patientPhone").value=patient?.contact||""; // never keep the previous patient's number
   renderPatients();
   updateActivePatientPanel();
 }
 function deletePatient(id,event){
   if(event) event.stopPropagation();
   genericPatients=genericPatients.filter(patient=>patient.id!==id);
-  if(activePatientId===id) activePatientId=null;
+  if(activePatientId===id){activePatientId=null;document.getElementById("patientPhone").value="";}
   persistPatients();
   renderPatients();
   updateActivePatientPanel();
@@ -558,23 +559,21 @@ function buildLocalFallbackNote(type,raw){
   }
   return `Consult type: ${type}\n\nClinical note:\n${raw}\n\nAssessment:\n[Draft assessment generated from input.]\n\nPlan:\n[Draft plan generated from input.]`;
 }
+let outputPatient=null; // the patient the current output was generated for
 async function generateOutput(consultTypeArg){
   const input=document.getElementById("clinicalInput");
   const output=document.getElementById("outputBox");
   const raw=input.value.trim();
   const type=consultTypeArg||selectedConsultType||CONSULT_TYPES[0];
   if(!raw){output.textContent="Please enter clinical information first.";return;}
+  const patient=patientById(activePatientId);
+  outputPatient=patient;
   output.textContent="Generating...";
-  try{
-    const res=await fetch("/convert-notes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clinical_data:buildClinicalPayload(raw,type),note_type:"consultation_note",consult_type:type})});
-    if(!res.ok)throw new Error("convert failed");
-    const data=await res.json();
-    output.textContent=data.clinical_notes||data.output||"No output generated.";
-  }catch{
-    output.textContent=buildLocalFallbackNote(type,raw);
-  }
+  const note=await window.VividNoteSafety.convertNotes(buildClinicalPayload(raw,type),type,()=>buildLocalFallbackNote(type,raw));
+  if(outputPatient===patient&&output.textContent.trim()==="Generating...")output.textContent=note;
 }
 function clearForm(){
+  outputPatient=null;
   document.getElementById("clinicalInput").value="";
   document.getElementById("outputBox").textContent="Output will appear here...";
   document.getElementById("callStatus").textContent="Ready to place call";
@@ -593,8 +592,8 @@ function normalizeSavedOutput(item){
 }
 function completeCurrentConsult(){
   const output=document.getElementById("outputBox").textContent.trim();
-  if(!output||output==="Output will appear here..."||output.startsWith("Consult started"))return;
-  const patient=patientById(activePatientId);
+  if(window.VividNoteSafety.isStatusText(output))return;
+  const patient=outputPatient||patientById(activePatientId);
   const item={
     id:String(Date.now()+Math.random()),
     patientName:patient?.name||"Generic consult",
@@ -608,7 +607,7 @@ function completeCurrentConsult(){
   persistSavedOutputs();
   if(patient){
     genericPatients=genericPatients.filter(existing=>existing.id!==patient.id);
-    activePatientId=null;
+    if(activePatientId===patient.id){activePatientId=null;document.getElementById("patientPhone").value="";}
     persistPatients();
   }
   clearForm();
@@ -618,7 +617,7 @@ function completeCurrentConsult(){
 }
 function editCurrentOutput(){
   const output=document.getElementById("outputBox").textContent.trim();
-  if(!output||output==="Output will appear here...")return;
+  if(window.VividNoteSafety.isStatusText(output))return;
   const input=document.getElementById("clinicalInput");
   input.value=output;
   input.focus();

@@ -57,7 +57,7 @@
 <body>
     <div class="topbar">
         <button class="btn" onclick="window.location.href='/'">← Home</button>
-        <button class="btn" id="clearAllBtn">Clear local history</button>
+        <button class="btn" id="clearAllBtn">Clear history</button>
     </div>
 
     <div class="grid">
@@ -104,7 +104,14 @@
         }
 
         document.getElementById("clearAllBtn").addEventListener("click", async () => {
-            alert("Clear-all is not enabled yet in this build.");
+            if (!confirm("Permanently delete all saved outputs and Q&A history on the server?")) return;
+            try {
+                const res = await fetch('/api/history/clear', { method: 'POST' });
+                if (!res.ok) throw new Error();
+                await loadServerHistory();
+            } catch (_) {
+                alert("The history could not be cleared. Please try again.");
+            }
         });
 
         loadServerHistory().catch(() => {

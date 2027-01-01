@@ -32,6 +32,7 @@ from flask import (
 from flask_sock import Sock
 
 from faster_whisper import WhisperModel
+from login_guard import AttemptLimiter, client_ip, codes_match
 from performance_monitor import monitor
 
 if os.getenv("RENDER") is None:
@@ -39,7 +40,9 @@ if os.getenv("RENDER") is None:
     load_dotenv()
 
 DEEPSEEK_API_KEY = (os.getenv("DEEPSEEK_API_KEY") or "").strip()
-DEEPSEEK_MODEL = (os.getenv("DEEPSEEK_MODEL") or "deepseek-chat").strip()
+DEEPSEEK_MODEL = (os.getenv("DEEPSEEK_MODEL") or "deepseek-flash").strip()
+if DEEPSEEK_MODEL == "deepseek-chat":  # name retired by DeepSeek on 24 July 2026
+    DEEPSEEK_MODEL = "deepseek-flash"
 DEEPSEEK_URL = (os.getenv("DEEPSEEK_URL") or "https://api.deepseek.com/v1/chat/completions").strip()
 
 WHISPER_MODEL_SIZE = os.getenv("WHISPER_MODEL_SIZE", "tiny")
@@ -52,6 +55,9 @@ FFMPEG_TIMEOUT_SECONDS = int(os.getenv("FFMPEG_TIMEOUT_SECONDS") or "60")
 app = Flask(__name__, template_folder="templates", static_folder="static")
 app.secret_key = os.getenv("FLASK_SECRET_KEY") or os.getenv("SECRET_KEY") or "dev-insecure-change-me"
 app.config["MAX_CONTENT_LENGTH"] = MAX_AUDIO_UPLOAD_BYTES
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.getenv("RENDER") is not None  # the live site is HTTPS only
+login_limiter = AttemptLimiter()
 sock = Sock(app)
 
 from education_certificates import bp as education_certificates_bp  # noqa: E402
@@ -78,7 +84,10 @@ def _track_request_end(response):
     start = getattr(g, "_req_start", None)
     if start is not None:
         duration_ms = (time.time() - start) * 1000
-        monitor.record_endpoint(request.path, request.method, response.status_code, duration_ms)
+        # Use the route, not the raw path: bots request endless made-up URLs, and each
+        # would otherwise be kept in memory and listed on the dashboard.
+        endpoint = request.url_rule.rule if request.url_rule else "(unknown path)"
+        monitor.record_endpoint(endpoint, request.method, response.status_code, duration_ms)
     return response
 
 
@@ -1863,6 +1872,7 @@ def call_deepseek(
     max_tokens: int | None = None,
     timeout: int | None = None,
     temperature: float = 0.25,
+    note_if_cut_off: bool = False,
 ) -> str:
     if not DEEPSEEK_API_KEY:
         raise RuntimeError("Missing DEEPSEEK_API_KEY")
@@ -1880,6 +1890,9 @@ def call_deepseek(
         "top_p": 0.9,
         "max_tokens": max_tokens,
     }
+    if DEEPSEEK_MODEL.startswith("deepseek-"):
+        # Thinking is on by default in current models. It ignores temperature and is slower.
+        payload["thinking"] = {"type": "disabled"}
 
     headers = {
         "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
@@ -1890,6 +1903,8 @@ def call_deepseek(
     resp.raise_for_status()
     out = resp.json()
     answer = (((out.get("choices") or [{}])[0]).get("message", {}) or {}).get("content", "").strip()
+    if answer and note_if_cut_off and (out.get("choices") or [{}])[0].get("finish_reason") == "length":
+        answer += "\n\n[INCOMPLETE: this output reached its length limit and was cut off here. Check for missing sections.]"
     return answer or "No response."
 
 
@@ -2157,10 +2172,15 @@ def authenticate():
     if not AUTH_CODE:
         return jsonify({"ok": False, "error": "Authentication is not configured"}), 503
     data = request.get_json(silent=True) or {}
-    code = (data.get("code") or "").strip()
-    if code and hmac.compare_digest(code, AUTH_CODE):
+    code = str(data.get("code") or "").strip()
+    ip = client_ip()
+    if login_limiter.blocked(ip):
+        return jsonify({"ok": False, "error": "Too many attempts. Please try again in 15 minutes."}), 429
+    if code and codes_match(code, AUTH_CODE):
+        login_limiter.reset(ip)
         session["authenticated"] = True
         return jsonify({"ok": True})
+    login_limiter.record_failure(ip)
     return jsonify({"ok": False, "error": "Invalid code"}), 401
 
 @app.post("/auth/logout")
@@ -2188,7 +2208,7 @@ def generate():
                 f"DETAILS:\n{query}\n\n"
                 "Follow DVA_META format then clinical headings."
             )
-            answer = call_deepseek(DVA_SYSTEM_PROMPT, user_content)
+            answer = call_deepseek(DVA_SYSTEM_PROMPT, user_content, note_if_cut_off=True)
         else:
             if not DEEPSEEK_API_KEY:
                 answer = clinical_qa_fallback_answer(query, reason="missing-api-key")
@@ -2200,6 +2220,7 @@ def generate():
                 max_tokens=clinical_qa_completion_budget(),
                 timeout=clinical_qa_request_timeout(),
                 temperature=0.15,
+                note_if_cut_off=True,
             )
             answer = ensure_wa_access_pathways(answer, query)
 
@@ -2449,6 +2470,7 @@ def ask_legacy():
             max_tokens=clinical_qa_completion_budget(),
             timeout=clinical_qa_request_timeout(),
             temperature=0.15,
+            note_if_cut_off=True,
         )
         answer = ensure_wa_access_pathways(answer, f"{question}\n{context}")
         save_history("question", answer)
@@ -2480,7 +2502,7 @@ def consult():
                 "If the context is not ED, adapt appropriately.\n\n"
                 f"{text}"
             )
-            answer = call_deepseek(HANDOVER_SYSTEM_PROMPT, user_content)
+            answer = call_deepseek(HANDOVER_SYSTEM_PROMPT, user_content, note_if_cut_off=True)
         else:
             user_content = (
                 "Create a structured clinical note from the following raw dictation/pasted data. "
@@ -2494,6 +2516,7 @@ def consult():
                 max_tokens=consult_completion_budget(consult_type),
                 timeout=consult_request_timeout(consult_type),
                 temperature=consult_temperature(consult_type),
+                note_if_cut_off=True,
             )
 
         return jsonify({"answer": answer})
@@ -2525,7 +2548,7 @@ def convert_notes_legacy():
                 "If the context is not ED, adapt appropriately.\n\n"
                 f"{text}"
             )
-            answer = call_deepseek(HANDOVER_SYSTEM_PROMPT, user_content)
+            answer = call_deepseek(HANDOVER_SYSTEM_PROMPT, user_content, note_if_cut_off=True)
         else:
             user_content = (
                 "Create a structured clinical note from the following raw dictation/pasted data. "
@@ -2539,6 +2562,7 @@ def convert_notes_legacy():
                 max_tokens=consult_completion_budget(consult_type),
                 timeout=consult_request_timeout(consult_type),
                 temperature=consult_temperature(consult_type),
+                note_if_cut_off=True,
             )
         save_history("note", answer)
         return jsonify({"clinical_notes": answer})

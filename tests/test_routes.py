@@ -866,6 +866,74 @@ class MicTranscriptionTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 413)
 
+class AccessCodeGuessLimitTests(unittest.TestCase):
+    def setUp(self):
+        import app as app_module
+        import cpd_portfolio
+        from login_guard import AttemptLimiter
+
+        app_module.app.config.update(TESTING=True)
+        self.app_module = app_module
+        for target, name, value in (
+            (app_module, "AUTH_CODE", "123456"),
+            (app_module, "login_limiter", AttemptLimiter()),
+            (cpd_portfolio, "_limiter", AttemptLimiter()),
+        ):
+            patcher = patch.object(target, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def login(self, code, ip="203.0.113.1"):
+        client = self.app_module.app.test_client()
+        return client.post("/authenticate", json={"code": code}, headers={"CF-Connecting-IP": ip}).status_code
+
+    def test_login_blocks_repeated_guesses_from_one_address_only(self):
+        self.assertEqual([self.login("000000") for _ in range(7)], [401] * 6 + [429])
+        self.assertEqual(self.login("123456"), 429)
+        self.assertEqual(self.login("123456", ip="203.0.113.2"), 200)
+
+    def test_login_blocks_guesses_spread_over_many_addresses(self):
+        for index in range(50):
+            self.assertEqual(self.login("000000", ip=f"198.51.100.{index}"), 401)
+        self.assertEqual(self.login("000000", ip="203.0.113.9"), 429)
+
+    def test_non_ascii_code_is_rejected_without_a_server_error(self):
+        self.assertEqual(self.login("１２３４５６"), 401)
+
+    def test_one_cpd_visitor_cannot_lock_out_another(self):
+        def unlock(code, ip):
+            return self.app_module.app.test_client().post(
+                "/api/cpd-portfolio/unlock", json={"code": code},
+                headers={"X-Cpd-Portfolio": "1", "CF-Connecting-IP": ip},
+            ).status_code
+
+        with patch.dict("os.environ", {"CPD_PORTFOLIO_ACCESS_CODE": "654321"}):
+            self.assertEqual([unlock("000000", "203.0.113.1") for _ in range(7)], [401] * 6 + [429])
+            self.assertEqual(unlock("654321", "203.0.113.2"), 200)
+
+
+class DeepSeekRequestTests(unittest.TestCase):
+    def call(self, finish_reason, **kwargs):
+        import app as app_module
+
+        response = FakeTwilioResponse(200, {"choices": [{"message": {"content": "Note"}, "finish_reason": finish_reason}]})
+        response.raise_for_status = lambda: None
+        with patch.object(app_module, "DEEPSEEK_API_KEY", "key"), patch.object(app_module, "DEEPSEEK_MODEL", "deepseek-flash"), \
+                patch.object(app_module.http, "post", return_value=response) as post:
+            return app_module.call_deepseek("system", "user", **kwargs), post.call_args.kwargs["json"]
+
+    def test_thinking_is_off_and_cut_off_notes_are_marked(self):
+        answer, payload = self.call("length", note_if_cut_off=True)
+        self.assertEqual(payload["thinking"], {"type": "disabled"})
+        self.assertIn("[INCOMPLETE", answer)
+        self.assertEqual(self.call("stop", note_if_cut_off=True)[0], "Note")
+
+    def test_bot_paths_are_grouped_in_metrics(self):
+        import app as app_module
+
+        app_module.app.test_client().get("/<img src=x>")
+        self.assertFalse([key for key in app_module.monitor.metrics if "img" in key])
+
 
 if __name__ == "__main__":
     unittest.main()
