@@ -399,8 +399,8 @@ function buildClinicalPayload(raw,type){
   return [
     "Patient context:",
     `Name: ${patient.name}`,
-    `Age: ${patient.age||"Not documented"}`,
-    `Contact: ${patient.contact||"Not documented"}`,
+    ...(patient.age?[`Age: ${patient.age}`]:[]),
+    ...(patient.contact?[`Contact: ${patient.contact}`]:[]),
     `Consult type: ${type}`,
     "",
     "Consult information:",

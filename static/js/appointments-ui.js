@@ -80,7 +80,9 @@
               "- For ED MH Review, write an ED psychiatry review progress note using the supplied structured headings. Preserve patient versus collateral attribution, current versus historical timing, uncertainty, exact Mental Health Act form/expiry details, and the link between current risks and management. Do not invent normal MSE findings, risk denials, legal status, diagnoses, medication changes, leave or follow-up.",
               "- For Premature Ejaculation and Erectile Dysfunction, use the Menova ED/PE assessment style: determine ED, PE, combined ED+PE, or unclear; document onset/duration/severity, libido, prior treatments, psychosexual contributors, cardiovascular/metabolic risks, medication interactions and contraindications; only include ED/PE medicines when safe and supported, otherwise state treatment deferred/not indicated and why.",
               "- Where the selected type or content relates to DVA, allied health, renewal, veteran care, weight management scripts, or referral justification, write to an audit-ready DVA documentation standard without inventing accepted conditions or entitlement details.",
-              "- Write 'Not documented' where clinically important information is missing.",
+              /^general consultation note$/i.test(selectedConsultType)
+                ? "- Leave out anything that was not mentioned. Do not write 'Not documented' or comment on audio or transcript quality."
+                : "- Write 'Not documented' where clinically important information is missing.",
               "",
               "Clinical data:",
               payload.clinical_data
@@ -98,6 +100,9 @@
 
   const CLINICAL_OUTPUT_HEADINGS = new Set([
     "summary",
+    "urgent / needs to know",
+    "reason for visit",
+    "background",
     "assessment",
     "diagnosis",
     "diagnoses",
